@@ -30,7 +30,7 @@ class ModelsConfig(BaseModel):
     history_researcher: str = Field(default="gpt-4.1-mini", pattern=r"\S")
     editor_in_chief: str = Field(default="gpt-4.1-mini", pattern=r"\S")
     reporter: str = Field(default="gpt-4.1", pattern=r"\S")
-    illustrator: str = Field(default="gpt-image-1", pattern=r"\S")
+    illustrator: str = Field(default="gpt-image-2", pattern=r"\S")
     illustrator_prompt: str = Field(
         default="gpt-4.1-mini", pattern=r"\S"
     )  # 画像生成指示を書くモデル

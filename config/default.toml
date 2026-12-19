@@ -18,7 +18,7 @@ height = 2048
 history_researcher = "gpt-4.1-mini"
 editor_in_chief = "gpt-4.1-mini"
 reporter = "gpt-4.1"
-illustrator = "gpt-image-1"
+illustrator = "gpt-image-2"
 # 画像生成指示を書くテキストモデル（役割のモデル名には含めない）
 illustrator_prompt = "gpt-4.1-mini"
 historical_reviewer = "gpt-4.1"
