@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "スペック駆動開発テンプレート（DDD × TDD）"
 requires-python = ">=3.12"
 dependencies = [
+    "openai>=3.74.1",
     "project-dashboard",
 ]
 
