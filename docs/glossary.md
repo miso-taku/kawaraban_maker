@@ -24,7 +24,7 @@
 | バージョン | `Version` | エンティティ | 作品の文章・画像・発行元・発行日・歴史調査・考証結果・生成設定を保存した、ある編集時点の状態。保存後は変更しない | `domain/models/work/version.py` |
 | バージョン番号 | `number` | 属性 | 作品内で1から振る連番 | 同上 |
 | 元バージョン | `parent_number` | 属性 | 新しいバージョンの元になったバージョンの番号。初回生成は持たない | 同上 |
-| バージョンの由来 | `VersionOrigin` | 値オブジェクト | そのバージョンが新規生成・部分再生成・手動編集・画像差し替えのどれで作られたか | 同上 |
+| バージョンの由来 | `VersionOrigin` | 値オブジェクト | そのバージョンが新規生成・部分再生成・手動編集・画像差し替えのどれで作られたか | `domain/models/work/version_origin.py` |
 | 媒体 | `Medium` | 列挙型 | 作品の形式。瓦版または立て札。PRDの「出力形式」と同じ意味 | `domain/models/shared/medium.py` |
 | 瓦版 | `Medium.KAWARABAN` | 列挙値 | 庶民向けの報道を想定した、和紙・木版画風の創作物。挿絵を持つ | 同上 |
 | 立て札 | `Medium.TATEFUDA` | 列挙値 | 公的な告知を想定した、木製の高札風の創作物。実際の布告の再現を保証しない。原則として挿絵を持たない | 同上 |
@@ -57,8 +57,12 @@
 | 歴史上の日付 | `HistoricalDate` | 値オブジェクト | 精度付きの日付。紀元前は負の年。0年は存在しない | `domain/models/work/historical_date.py` |
 | 日付の精度 | `DatePrecision` | 列挙型 | 日・月・年・年頃（`CIRCA_YEAR`）のどこまで分かっているか | 同上 |
 | 和暦 | `WarekiDate` | 値オブジェクト | 元号・元号の年・月・日で表した日付。1872年以前の月日は旧暦 | 同上 |
-| 和暦変換 | `JapaneseCalendar` | ドメインサービス（IF） | 歴史上の日付を和暦に変換する。実装は元号表を持つ `TableJapaneseCalendar` | `domain/services/japanese_calendar.py` |
+| 和暦変換 | `JapaneseCalendar` | ドメインサービス（IF） | 歴史上の日付に当たりうる和暦の元号と年の候補を求める。改元の年・南北朝・旧暦の年の境目では複数、大宝より前は空。実装は元号表を持つ `TableJapaneseCalendar` | `domain/services/japanese_calendar.py` |
+| 元号表 | `Era` / `eras.json` | 値オブジェクト（データ） | 元号名・元年の西暦年（旧暦の年）・開始日（先発グレゴリオ暦）・系統（南朝・北朝）の一覧。出典をメタデータに記録する | `infrastructure/calendar/` |
+| 旧暦の年の境目 | — | 概念 | 1872年以前の1月21日〜3月2日（先発グレゴリオ暦）。旧暦の正月がこの間にあるため、前年と当年のどちらの旧暦の年か決まらない | `infrastructure/calendar/table_japanese_calendar.py` |
 | 発行日の表記 | `IssueDateNotation` | ドメインサービス | 和暦・西暦・紀元前・漢数字の規則で、発行日の暦文字列を決める | `domain/services/issue_date_notation.py` |
+| 発行日の表記結果 | `IssueDateNotationResult` | 値オブジェクト | 発行日の表記の結果。発行日と表記の理由からなる | 同上 |
+| 表記の理由 | `IssueDateNotationResult.note` | 属性 | 和暦で表記できなかった・資料の和暦を採用しなかった・旧暦の月日を省いた理由。歴史調査の不確実性に追記する | 同上 |
 | 後世の情報 | `LaterDevelopment` | 値オブジェクト | 報道時点より後に起きたこと・後世の評価。作品本体には含めず、歴史解説にだけ表示する | `domain/models/work/historical_research.py` |
 | 不確実性 | `uncertainties` | 属性 | 日付・場所・史料について確定できない点の説明 | 同上 |
 | 歴史解説 | `HistoricalCommentary` | 概念（画面・読み取りモデル） | 作品の外で、歴史調査・参考資料・史実と創作の区別を説明するもの（UI-03） | `application/dto/views.py` |
@@ -91,14 +95,22 @@
 | 新規生成 | `JobKind.NEW_WORK` | 列挙値 | 出来事・発行元・媒体から作品を作る生成（F-01） | `domain/models/generation_job/job_status.py` |
 | 部分再生成 | `JobKind.TEXT_REGENERATION` / `IMAGE_REGENERATION` | 列挙値 | 指定した構成要素だけを追加指示にしたがってAIで作り直す操作。結果は新しいバージョンになる | 同上 |
 | 追加指示 | `additional_instruction` / `instruction` | 属性 | 部分再生成時にユーザーが与える指示（例:「もっと驚きを込めて」） | `domain/models/shared/generation_settings.py` |
-| 手動編集 | `VersionOriginKind.MANUAL_EDIT` | 列挙値 | AIを使わず、ユーザーが見出し・本文・発行元・発行日の表記を書き換えること。結果は新しいバージョンになる | `domain/models/work/version.py` |
+| 手動編集 | `VersionOriginKind.MANUAL_EDIT` | 列挙値 | AIを使わず、ユーザーが見出し・本文・発行元・発行日の表記を書き換えること。結果は新しいバージョンになる | `domain/models/work/version_origin.py` |
 | 画像の差し替え | `VersionOriginKind.IMAGE_REPLACEMENT` | 列挙値 | 背景・挿絵をローカル画像に置き換えること（P1） | 同上 |
 | 生成設定 | `GenerationSettings` | 値オブジェクト | 出来事名・媒体・発行元・追加指示・使用モデル・プロンプトのバージョン | `domain/models/shared/generation_settings.py` |
 | バージョンの下書き | `VersionDraft` | 値オブジェクト | 保存前の新しいバージョンの中身（番号と保存日時以外） | `domain/models/work/version_draft.py` |
+| 構成要素の変更内容 | `ElementChanges` | 値オブジェクト | 部分再生成・手動編集で差し替える構成要素と新しい値。対象外の構成要素は元バージョンから引き継ぐ | `domain/models/work/version_draft.py` |
+| 要組版 | `VersionDraft.needs_rendering` | 概念 | 文章・画像を差し替えた下書きが、まだ完成画像・サムネイルを組版し直していない状態。要組版の下書きは保存できない | `domain/models/work/version_draft.py` |
+| 組版済みにする | `VersionDraft.with_rendered` | 操作 | 組版で作った新しい完成画像・サムネイルを下書きに設定し、要組版を解除する | `domain/models/work/version_draft.py` |
+| 作品の復元 | `Work.reconstruct` | 操作 | 保存済みの作品とバージョンから集約を組み立て直す。不変条件を満たさないデータは拒否する | `domain/models/work/work.py` |
 | 編集方針 | `EditorialPlan` | 値オブジェクト | 編集長エージェントが決める、採用する事実・伝え方・挿絵の構図方針 | `domain/models/generation_job/editorial_plan.py` |
 | 工程 | `JobStep` | 列挙型 | 生成ジョブの処理段階（歴史調査・編集方針・記事執筆・画像生成・歴史考証・修正・組版・保存） | `domain/models/generation_job/job_status.py` |
 | 失敗理由 | `FailureReason` | 値オブジェクト | 失敗した工程、利用者向けメッセージ、再試行の可否 | `domain/models/generation_job/failure_reason.py` |
 | 利用量 | `UsageRecord` | 値オブジェクト | 工程ごとのモデル名・トークン数・画像枚数・概算費用 | `domain/models/generation_job/usage_record.py` |
+| 単価表 | `PriceTable`・`ModelPrice` | 値オブジェクト | モデルごとの単価（100万トークンあたりの入出力・画像1枚あたり）。利用量から概算費用を求める。単価のないモデルは費用なし（`config/pricing.toml`、手動更新） | `domain/models/generation_job/model_price.py` |
+| 調査結果の受け入れルール | `ResearchSufficiencyPolicy` | ドメインサービス | 出来事を特定できなければ特定不能、確認できた参考資料が1件未満なら資料不足として扱うルール（FR-010, TBD-05） | `domain/services/research_sufficiency_policy.py` |
+| 検索結果 | `SearchHit` | 値オブジェクト（infrastructure） | Web検索で実際に取得した資料のURL・タイトル・抜粋。参考資料（`Source`）にできるのはこれだけ（FR-107） | `infrastructure/ai/web_search.py` |
+| 画像生成指示の必須文言 | `ImagePromptPolicy` | ドメインサービス | 画像生成指示に「江戸時代の木版画風」「文字・記号・印章を描かない」を必ず含める。足りなければ末尾に補う（FR-201, FR-209） | `domain/services/image_prompt_policy.py` |
 | 同時生成ポリシー | `GenerationConcurrencyPolicy` | ドメインサービス | 同時に実行できる生成は1件というルール | `domain/services/generation_concurrency_policy.py` |
 | キャンセル | `request_cancel` | 操作 | 実行中のジョブの中止を要求すること（P1）。発生済みのAPI利用料は取り消せない | `domain/models/generation_job/generation_job.py` |
 | 再試行 | `RetryGenerationJob` | ユースケース | 失敗したジョブを、可能な範囲で途中成果物を再利用して再実行すること（P1） | `application/usecases/retry_generation_job.py` |
@@ -115,7 +127,7 @@
 | 指摘 | `Finding` | 値オブジェクト | 考証で見つかった問題。品質項目・対象の構成要素・内容・修正可能か | 同上 |
 | 判定 | `ReviewVerdict` | 列挙型 | 合格（`PASS`）・要修正（`NEEDS_REVISION`）・修正不能（`UNFIXABLE`） | 同上 |
 | 次の動作 | `NextAction` | 列挙型 | 考証後に組版へ進む・修正する・失敗する、のいずれか | `domain/models/generation_job/generation_job.py` |
-| 自動修正 | `JobStep.REVISING` / `revision_count` | 概念 | 考証の指摘箇所だけをAIで再生成して再評価すること。初回生成に加えて最大3回（`MAX_REVISIONS`） | 同上 |
+| 自動修正 | `JobStep.REVISING` / `revision_count` | 概念 | 考証の指摘箇所だけをAIで再生成して再評価すること。初回生成に加えて最大3回（設定 `generation.max_revisions` で変更可能） | 同上 |
 
 > **注意**: 「自動修正（`revision_count`）」と「バージョン（`Version`）」は別物。自動修正は1回の生成ジョブの中で行う作り直しで、バージョンは保存された作品の状態。自動修正の途中の成果物はバージョンにならない。
 
@@ -170,7 +182,8 @@ stateDiagram-v2
     cancelled --> [*]
 ```
 
-「実行中のジョブ」（`is_active`）は `queued`・`running`・`cancel_requested` を指す。同時生成ポリシーはこの件数で判断する。
+「進行中のジョブ」（`JobStatus.is_active`）は `queued`・`running`・`cancel_requested` を指す。同時生成ポリシーはこの件数で判断する。「実行中」は `running` だけを指し、進行中とは区別する。
+「終了した」ジョブ（`JobStatus.is_finished`）は `succeeded`・`failed`・`cancelled` を指す。終了したジョブの状態・工程・利用量は変更しない。
 
 ### 3.2 工程（`JobStep`）
 
@@ -211,7 +224,7 @@ PRD 7.2節の仮採用案（TBD-02）。各役割はapplication層のポート�
 | `DomainError` | domain | ビジネスルール違反の基底クラス | — | — |
 | `VersionNotFoundError` | domain | 指定番号のバージョンが作品にない | 作品・バージョンを選び直す | 404 `NOT_FOUND` |
 | `InvalidJobTransitionError` | domain | 許可されていないジョブの状態遷移 | 内部エラー（バグ） | 500 `INTERNAL_ERROR` |
-| `GenerationAlreadyRunningError` | domain | 実行中のジョブがあるのに生成を始めた | 完了を待って再度実行する | 409 `GENERATION_ALREADY_RUNNING` |
+| `GenerationAlreadyRunningError` | domain | 進行中のジョブがあるのに生成を始めた | 完了を待って再度実行する | 409 `GENERATION_ALREADY_RUNNING` |
 | `ElementNotInMediumError` | domain | 媒体にない構成要素を指定した（立て札の挿絵など） | 構成要素を選び直す | 400 `INVALID_INPUT` |
 | `EventNotIdentifiedError` | domain | 出来事を資料で特定できない（FR-010） | 名称を変えて再入力する（ジョブは再試行不可で失敗） | ジョブの失敗理由 |
 | `InsufficientSourcesError` | domain | 最低限の裏付けとなる資料がない（TBD-05） | 題材を変える（ジョブは再試行不可で失敗） | ジョブの失敗理由 |

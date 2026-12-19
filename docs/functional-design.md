@@ -299,11 +299,13 @@ class Article:
             raise ValueError("瓦版には見出しが必要です")
         if not spec.has(ElementKind.HEADLINE) and self.headline is not None:
             raise ValueError("立て札は見出しを持ちません")
-        if len(self.body) > spec.body_length.maximum * 2:
-            raise ValueError("本文が長すぎます")
+        # 表題・見出し・本文のいずれかが目安の上限の2倍を超えたら ValueError（異常値の拒否）。
+        # 目安を外れるだけでは拒否しない（収まりは組版の検査で扱う）
 
     def replace_element(self, element: ElementKind, text: str) -> "Article":
-        """指定した構成要素だけを差し替えた新しい記事を返す（FR-305）"""
+        """指定した構成要素だけを差し替えた新しい記事を返す（FR-305）
+        - 文章以外の構成要素は ValueError、媒体仕様にない構成要素（立て札の見出し）は ElementNotInMediumError
+        """
 ```
 
 #### 歴史上の日付・発行日・報道時点
@@ -336,7 +338,9 @@ class HistoricalDate:
             raise ValueError("精度と月の有無が一致しません")
         if needs_day != (self.day is not None):
             raise ValueError("精度と日の有無が一致しません")
-        # 月・日の範囲検証（紀元後かつ日精度の場合は暦上存在する日付か確認）
+        # 月は1〜12、日は暦上存在する日付か確認する（先発グレゴリオ暦）。
+        # 紀元前の閏年は天文学的年（紀元前n年 = 1−n）で判定する:
+        # 紀元前1年（天文学年0）・紀元前5年（−4）は閏年、紀元前4年（−3）は平年
 
     @property
     def is_before_common_era(self) -> bool:
@@ -351,6 +355,8 @@ class WarekiDate:
     month: int | None = None
     day: int | None = None
     is_leap_month: bool = False
+    # 元号は必須、年は1以上、月は1〜12、日は1〜31（新暦の明治6年以降を含むため31まで。
+    # 旧暦の30日上限は資料の値を信頼し検証しない）。日・閏月は月がある場合だけ持てる
 
 
 @dataclass(frozen=True)
@@ -453,6 +459,9 @@ class HistoricalResearch:
 
 - 参考資料は、OpenAIのWeb検索で**実際に取得した**ものだけを登録する（FR-107）。AIが生成した文字列だけを根拠資料として登録しない。AIエージェント実装は、検索結果に含まれたURL・タイトル以外を `Source` に変換しない（10.1節）。
 - `Claim` の `FACT` に根拠資料を必須とすることで、「事実として示す記述に根拠を関連付ける」（FR-109）をモデルの不変条件にする。
+- `HistoricalResearch` は、正式名称・発生場所・概要を必須とする。時代背景・不確実性・後世の情報・和暦のヒントは空でもよい。参考資料のIDは重複させず、記述・後世の情報は既知の参考資料だけを参照する。
+- `HistoricalResearch.replace_claims(elements, claims)` は、指定した構成要素の記述をすべて `claims` に置き換え、ほかの記述を引き継ぐ（5.4節）。
+- `Source` は資料名と取得元を必須とする。`ReportingPoint` は報道地点と選定理由、`LaterDevelopment` は説明を必須とする。
 
 #### 画像素材
 
@@ -494,6 +503,10 @@ class ImageAssetSet:
     def replace(self, kind: AssetKind, asset: ImageAsset) -> "ImageAssetSet":
         """指定した種類の素材だけを差し替えた新しいセットを返す"""
 ```
+
+- 種類と出どころの組合せを検証する: 完成画像・サムネイルは組版で生成（`RENDERED`）だけ。背景はAI生成・テンプレート既定・差し替え、挿絵はAI生成・差し替え（テンプレート既定は背景だけ）。画像生成指示を持てるのはAI生成だけ。
+- サイズは正の値、ハッシュはSHA-256の小文字16進64桁（ファイル名に使うため、パス区切りなどを含めない）。
+- `ImageAssetSet` は各枠に同じ種類の素材だけを置ける。挿絵の有無は媒体仕様に従い、`VersionDraft` が検証する（瓦版は必須、立て札はユーザーによる差し替えも含めて持たない）。
 
 #### 歴史考証の結果
 
@@ -574,48 +587,53 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class Version:
     """バージョン（作品集約内のエンティティ）。保存後は変更しないため frozen とする"""
     version_id: UUID
     number: int                       # 作品内の連番（1始まり）
     parent_number: int | None         # 元バージョン（初回生成は None）
-    origin: VersionOrigin
-    article: Article
-    publisher: Publisher
-    issue_date: IssueDate
-    research: HistoricalResearch
-    assets: ImageAssetSet
-    review: ReviewResult | None       # 考証を実行しなかった手動編集では None
-    settings: GenerationSettings
+    draft: VersionDraft               # 中身（記事・画像素材・歴史調査・考証結果・生成設定・由来）
     saved_at: datetime
+    # article / publisher / issue_date / research / assets / review / settings / origin / medium は
+    # draft へのプロパティで公開する。等価性は version_id（__eq__・__hash__ を定義）
+    # 検証（DomainError）: 番号は1以上。新規生成の由来 ⇔ 元バージョンなし ⇔ 番号1。
+    # 元バージョン番号 < 番号。要組版の下書きからは作れない
 
 
-@dataclass
 class Work:
-    """作品（エンティティ・集約ルート）"""
-    event_query: EventQuery
-    medium: Medium
-    created_at: datetime
-    id: UUID = field(default_factory=uuid4)
-    _versions: list[Version] = field(default_factory=list)
+    """作品（エンティティ・集約ルート）。属性は読み取り専用で、再代入は __setattr__ で禁止する"""
+
+    def __init__(self, work_id: UUID, event_query: EventQuery, medium: Medium,
+                 created_at: datetime, versions: Iterable[Version]) -> None:
+        """バージョン列を番号順に並べ、不変条件を検証する（DomainError）。
+        直接呼んでも不正な作品は作れない"""
 
     @classmethod
-    def create_from_first_version(cls, ..., first_version_draft: "VersionDraft", now: datetime) -> "Work":
-        """生成完了時に作品を作る（FR-401）。バージョンのない作品は作らない"""
+    def reconstruct(cls, work_id, event_query, medium, created_at, versions) -> "Work":
+        """リポジトリからの復元（作品の復元）。コンストラクタと同じ検証を通る"""
 
-    def add_version(self, base_number: int, draft: "VersionDraft", now: datetime) -> Version:
+    @classmethod
+    def create_from_first_version(cls, event_query: EventQuery, draft: VersionDraft, now: datetime,
+                                  work_id: UUID | None = None,
+                                  version_id: UUID | None = None) -> "Work":
+        """生成完了時に作品を作る（FR-401）。バージョンのない作品は作らない
+        - 由来が新規生成でない・要組版・出来事名が下書きの設定と異なる下書きは DomainError
+        """
+
+    def add_version(self, base_number: int, draft: VersionDraft, now: datetime,
+                    version_id: UUID | None = None) -> Version:
         """元バージョンから派生した新しいバージョンを追加する（FR-304）
-        - base_number のバージョンが存在しなければ DomainError
+        - base_number のバージョンが存在しなければ VersionNotFoundError
         - 番号は最新番号 + 1
-        - draft の媒体が作品の媒体と異なれば DomainError
+        - 媒体・出来事名が作品と異なる、要組版、由来が新規生成、識別子が重複する下書きは DomainError
+        - 検証がすべて通った後にだけ追加する（失敗しても作品の状態は変わらない）
         """
 
     def version(self, number: int) -> Version:
         """指定番号のバージョンを返す。存在しなければ VersionNotFoundError"""
 
-    @property
-    def latest_version(self) -> Version: ...
+    id / event_query / medium / created_at / latest_version  # 読み取り専用プロパティ
 
     @property
     def versions(self) -> tuple[Version, ...]:
@@ -627,11 +645,33 @@ class Work:
 - 作品は少なくとも1つのバージョンを持つ。生成に成功した時点で初めて作られる（FR-401、FR-605）。
 - 作品の媒体と出来事名は作成後に変わらない。別の媒体で作りたい場合は新しい作品として生成する（複数媒体の同時生成はスコープ外）。
 - バージョン番号は1から連番で、欠番を作らない。
-- 新しいバージョンの元バージョン（`parent_number`）は、同じ作品内に存在する。
+- 新しいバージョンの元バージョン（`parent_number`）は、同じ作品内に存在する（連番と「元番号 < 番号」で保証する）。
+- すべてのバージョンの媒体・出来事名（生成設定）は作品と一致し、識別子は作品内で重複しない。
+- 作品の等価性は識別子で判定する。
 - 保存済みのバージョンは変更しない。編集・再生成は必ず新しいバージョンを追加する（FR-304）。
 - 過去のバージョンを開いても最新バージョンの内容に置き換わらない（`version(number)` は指定番号の内容だけを返す）。
 
-`VersionDraft` は、新しいバージョンの中身（記事・画像素材・歴史調査など、番号と保存日時以外）をまとめた値オブジェクトで、元バージョンから構成要素を差し替えて作る（5.4節）。
+`VersionDraft` は、新しいバージョンの中身（番号と保存日時以外）をまとめた値オブジェクトで、元バージョンから構成要素を差し替えて作る（5.4節）。
+
+```python
+@dataclass(frozen=True)
+class VersionDraft:
+    article: Article
+    publisher: Publisher
+    issue_date: IssueDate
+    research: HistoricalResearch
+    assets: ImageAssetSet
+    review: ReviewResult | None
+    settings: GenerationSettings
+    origin: VersionOrigin
+    needs_rendering: bool = False     # 要組版
+
+    def with_rendered(self, composite: ImageAsset, thumbnail: ImageAsset) -> "VersionDraft":
+        """組版済みにする: 組版で作った新しい（IDの異なる）完成画像・サムネイルを設定し、要組版を解除する"""
+```
+
+- 検証（ValueError）: 記事と生成設定の媒体が一致、発行元と生成設定の発行元が一致、挿絵の有無が媒体仕様と一致、記述の対象と由来の変更した構成要素が媒体仕様にある、新規生成の由来は媒体仕様の全構成要素を変更対象にする。
+- 初回生成は組版の後に完成画像を含めて下書きを作る（`needs_rendering=False`）。要組版の下書きを作るのは `VersionDraftFactory.derive` だけで、`with_rendered` で組版済みにするまで保存できない。
 
 #### 生成ジョブ（集約ルート）
 
@@ -640,6 +680,12 @@ class JobKind(Enum):
     NEW_WORK = "new_work"                     # 新規生成（F-01）
     TEXT_REGENERATION = "text_regeneration"   # 文章の部分再生成（FR-301）
     IMAGE_REGENERATION = "image_regeneration" # 画像の部分再生成（FR-302）
+
+    @property
+    def is_regeneration(self) -> bool: ...
+    @property
+    def target_kinds(self) -> frozenset[ElementKind]:
+        """部分再生成で対象にできる構成要素. 文章: 表題・見出し・本文、画像: 背景・挿絵、新規生成: 空"""
 
 
 class JobStatus(Enum):
@@ -651,8 +697,12 @@ class JobStatus(Enum):
     CANCELLED = "cancelled"               # キャンセル済み（P1）
 
     @property
-    def is_active(self) -> bool:
+    def is_active(self) -> bool:      # 進行中（受付済み・実行中・キャンセル要求済み）
         return self in (JobStatus.QUEUED, JobStatus.RUNNING, JobStatus.CANCEL_REQUESTED)
+
+    @property
+    def is_finished(self) -> bool:    # 終了した（完了・失敗・キャンセル済み）
+        return not self.is_active
 
 
 class JobStep(Enum):
@@ -669,14 +719,14 @@ class JobStep(Enum):
 @dataclass(frozen=True)
 class FailureReason:
     """失敗理由（値オブジェクト）（FR-603）"""
-    step: JobStep
-    message: str          # 利用者向けの説明（APIキーや内部情報を含めない）
+    step: JobStep | None  # 失敗した工程（起動失敗・起動時の中断ジョブ整理など、工程に入る前は None）
+    message: str          # 利用者向けの説明（必須。APIキーや内部情報を含めない）
     retryable: bool       # 再試行の可否
 
 
 @dataclass(frozen=True)
 class UsageRecord:
-    """利用量（値オブジェクト）（NFR-18）"""
+    """利用量（値オブジェクト）（NFR-18）. モデル名は必須、数量・費用は0以上"""
     step: JobStep
     model_name: str
     input_tokens: int = 0
@@ -685,45 +735,54 @@ class UsageRecord:
     estimated_cost_usd: float | None = None   # 単価表がないモデルは None
 
 
-@dataclass
 class GenerationJob:
-    """生成ジョブ（エンティティ・集約ルート）"""
-    kind: JobKind
-    settings: GenerationSettings
-    created_at: datetime
-    id: UUID = field(default_factory=uuid4)
-    work_id: UUID | None = None               # 部分再生成の対象作品（新規生成は完了時に設定）
-    base_version_id: UUID | None = None       # 部分再生成の元バージョン
-    target_elements: frozenset[ElementKind] = frozenset()  # 部分再生成の対象
-    status: JobStatus = JobStatus.QUEUED
-    current_step: JobStep | None = None
-    completed_steps: list[JobStep] = field(default_factory=list)
-    revision_count: int = 0                   # 自動修正の回数
-    failure: FailureReason | None = None
-    usages: list[UsageRecord] = field(default_factory=list)
-    started_at: datetime | None = None
-    finished_at: datetime | None = None
-    result_version_id: UUID | None = None
+    """生成ジョブ（エンティティ・集約ルート）. 属性は読み取り専用プロパティで公開し、等価性は id"""
 
-    MAX_REVISIONS = 3   # 初回生成に加えて最大3回［仮採用: TBD-06］
+    def __init__(self, job_id: UUID, kind: JobKind, settings: GenerationSettings,
+                 created_at: datetime, *, work_id: UUID | None = None,
+                 base_version_id: UUID | None = None,
+                 target_elements: Iterable[ElementKind] = (),
+                 status: JobStatus = JobStatus.QUEUED, current_step: JobStep | None = None,
+                 completed_steps: Iterable[JobStep] = (), revision_count: int = 0,
+                 failure: FailureReason | None = None, usages: Iterable[UsageRecord] = (),
+                 started_at: datetime | None = None, finished_at: datetime | None = None,
+                 result_version_id: UUID | None = None) -> None: ...  # 不変条件を検証
+    reconstruct = classmethod(...)  # リポジトリからの復元用（コンストラクタと同じ検証）
+
+    @classmethod
+    def create_new_work(cls, settings, now, job_id=None) -> "GenerationJob": ...
+    @classmethod
+    def create_regeneration(cls, kind, settings, work_id, base_version_id,
+                            target_elements, now, job_id=None) -> "GenerationJob": ...
+
+    # 自動修正の上限は設定（config/default.toml の generation.max_revisions、初期値3）が正。
+    # ドメインは定数を持たず、ユースケースから引数で受け取る［仮採用: TBD-06］
 
     def start(self, now: datetime) -> None: ...                  # QUEUED → RUNNING
-    def enter_step(self, step: JobStep) -> None: ...             # 実行中の工程を記録（FR-602）
-    def record_usage(self, usage: UsageRecord) -> None: ...
-    def decide_after_review(self, result: ReviewResult, threshold: int) -> "NextAction": ...
+    def enter_step(self, step: JobStep) -> None: ...             # RUNNING のみ。直前の工程を完了に記録（FR-602）
+    def record_usage(self, usage: UsageRecord) -> None: ...      # RUNNING / CANCEL_REQUESTED
+    def decide_after_review(
+        self, result: ReviewResult, score_threshold: int, max_revisions: int
+    ) -> "NextAction": ...                                       # RUNNING かつ歴史考証の工程のみ
+    def decide_after_typeset(
+        self, needs_shortening: bool, max_revisions: int
+    ) -> "NextAction": ...                                       # RUNNING かつ組版の工程のみ（5.3節）
     def request_cancel(self) -> None: ...                        # RUNNING → CANCEL_REQUESTED
-    def succeed(self, work_id: UUID, version_id: UUID, now: datetime) -> None: ...
-    def fail(self, reason: FailureReason, now: datetime) -> None: ...
     def confirm_cancelled(self, now: datetime) -> None: ...      # CANCEL_REQUESTED → CANCELLED
+    def succeed(self, work_id: UUID, version_id: UUID, now: datetime) -> None: ...  # RUNNING → SUCCEEDED
+    def fail(self, reason: FailureReason, now: datetime) -> None: ...  # 進行中 → FAILED
 ```
 
-**不変条件**:
+**不変条件**（コンストラクタ・`reconstruct` で検証。違反は `DomainError`、媒体にない対象は `ElementNotInMediumError`。検証は `job_invariants.py`）:
 
-- 状態遷移は次の図のとおりで、それ以外の遷移は `DomainError` とする。
-- 完了（`SUCCEEDED`）には `result_version_id` と `work_id` が必ずある。失敗・キャンセルには `result_version_id` がない（FR-605）。
-- 自動修正の回数は `MAX_REVISIONS` を超えない。上限に達してなお考証に合格しない場合は失敗とする（TBD-10）。
-- 終了した（`SUCCEEDED` / `FAILED` / `CANCELLED`）ジョブの状態は変更しない。
-- 部分再生成のジョブは `work_id` と `base_version_id` を必ず持ち、対象の構成要素が媒体仕様に含まれる（立て札の挿絵は再生成できない）。
+- 状態遷移は次の図のとおりで、それ以外の操作は `InvalidJobTransitionError`（`DomainError` の派生）とする。操作に失敗してもジョブの状態は変わらない。
+- 完了（`SUCCEEDED`）⇔ `result_version_id` がある。完了には `work_id` が必ずある。失敗・キャンセルには `result_version_id` がない（FR-605）。失敗 ⇔ 失敗理由がある。
+- 受付済みは開始日時・工程を持たない。実行中・キャンセル要求済み・完了・キャンセル済みは開始日時を持つ（受付済みから失敗した場合は持たない）。終了した ⇔ 終了日時がある。終了したジョブは現在の工程を持たない。完了した工程は重複しない。日時の前後関係は検証しない。
+- 自動修正の回数は0以上で、上限（設定の `max_revisions`）を超えない。上限に達してなお考証に合格しない場合は失敗とする（TBD-10）。考証後の修正と組版後の短縮は同じ回数・上限を共有する。
+- 終了した（`SUCCEEDED` / `FAILED` / `CANCELLED`）ジョブの状態・工程・利用量は変更しない。
+- 新規生成のジョブは元バージョン・対象の構成要素を持たず、作品は完了時にだけ持つ。部分再生成のジョブは `work_id` と `base_version_id` を必ず持ち、対象の構成要素は1つ以上で、種類の `target_kinds` に含まれ（違反は `DomainError`）、媒体仕様に含まれる（立て札の挿絵・見出しは再生成できない: `ElementNotInMediumError`）。部分再生成の `succeed` は対象作品の `work_id` でだけ完了できる。
+- `enter_step` は直前の工程を完了した工程に記録する。歴史考証・修正は自動修正で繰り返すため、記録は重複させない。キャンセル要求済みでは新しい工程に進めない（保存工程の前にキャンセルを確認する）。
+- `succeed` は現在の工程が保存工程かを検証しない（工程の順序はワークフローが決める）。
 
 ```mermaid
 stateDiagram-v2
@@ -775,11 +834,11 @@ class WorkRepository(ABC):
 
     @abstractmethod
     def save(self, work: Work) -> None:
-        """作品と、未保存のバージョンを保存する。保存済みバージョンは更新しない"""
+        """作品と、未保存のバージョンを保存する。保存済みバージョンは更新しない（FR-304）"""
 
     @abstractmethod
     def delete(self, work_id: UUID) -> None:
-        """作品と全バージョンを削除する（P1: FR-409）"""
+        """作品と全バージョンを削除する（P1: FR-409）。存在しない識別子でもエラーにしない"""
 
 
 class GenerationJobRepository(ABC):
@@ -790,7 +849,7 @@ class GenerationJobRepository(ABC):
 
     @abstractmethod
     def find_active(self) -> list[GenerationJob]:
-        """実行中（QUEUED / RUNNING / CANCEL_REQUESTED）のジョブを返す"""
+        """進行中（QUEUED / RUNNING / CANCEL_REQUESTED）のジョブを作成日時の昇順で返す"""
 
     @abstractmethod
     def save(self, job: GenerationJob) -> None: ...
@@ -839,15 +898,17 @@ AIエージェントと組版はドメインのルールではなく技術的な
 
 | ポート | 担当（PRD 7.2節） | 入力 | 出力 |
 | --- | --- | --- | --- |
-| `HistoryResearcher` | 歴史調査エージェント | 出来事名、媒体 | `HistoricalResearch`（特定不能なら `EventNotIdentifiedError`） |
+| `HistoryResearcher` | 歴史調査エージェント | 出来事名、媒体 | `HistoricalResearch`（記述の分類は空。特定不能なら `EventNotIdentifiedError`、資料不足なら `InsufficientSourcesError`） |
 | `EditorInChief` | 編集長エージェント | 歴史調査、媒体、発行元 | `EditorialPlan` |
-| `Reporter` | 記者エージェント | 歴史調査、編集方針、（再生成時）元記事・対象要素・追加指示・指摘 | `Article` と記事の `Claim` 一覧 |
-| `Illustrator` | 絵師エージェント | 編集方針、媒体、対象（背景/挿絵）、追加指示・指摘 | 画像のバイト列と画像生成指示 |
-| `HistoricalReviewer` | 歴史考証エージェント | 歴史調査、記事、記述の分類、挿絵（画像） | `ReviewResult` |
-| `Typesetter` | 組版処理（プログラム） | 記事、発行元、発行日、画像素材、媒体 | 完成画像、サムネイル、`LayoutReport` |
-| `GenerationWorkflow` | ワークフロー制御 | 生成ジョブ | 完成したバージョンの中身（`VersionDraft`） |
+| `Reporter` | 記者エージェント | `write`: 歴史調査、編集方針 / `revise`: さらに現在の記事、`RevisionRequest`（対象の文章・指摘・短縮の要否） | `WrittenArticle`（`Article` と記事の `Claim` 一覧） |
+| `Illustrator` | 絵師エージェント | 編集方針、媒体、種類（背景/挿絵）、描き直しの指摘 | `GeneratedImage`（PNGと画像生成指示） |
+| `HistoricalReviewer` | 歴史考証エージェント | 歴史調査、`WrittenArticle`、挿絵（PNG。なければ None） | `ReviewResult` |
+| `Typesetter` | 組版処理（プログラム） | `TypesetRequest`（記事、発行元、発行日の表記、背景・挿絵の素材） | `TypesetResult`（完成画像、サムネイル、`LayoutReport`、文字サイズ調整の判断） |
+| `GenerationWorkflow` | ワークフロー制御 | 実行中の生成ジョブ | 組版済みのバージョンの中身（`VersionDraft`）。利用者向けの失敗理由を決めた失敗は `GenerationFailedError` |
+| `JobLauncher` | ジョブの起動 | ジョブID | なし（バックグラウンドで実行し始める） |
+| `Clock` | 時刻 | なし | タイムゾーン付きの現在時刻 |
 
-各AIポートは、呼び出しごとの利用量（`UsageRecord`）も返す。
+各AIポートは、出力を `AgentResult`（値と、呼び出しごとの利用量 `UsageRecord`）で返す。利用量はワークフローが記録時点の工程に付けてジョブに記録する。AIサービスの異常は `AIServiceError`（利用者向けメッセージと再試行の可否）とする。
 
 ---
 
@@ -862,8 +923,9 @@ class GenerationConcurrencyPolicy:
     """生成の同時実行ポリシー（ドメインサービス）"""
     MAX_ACTIVE_JOBS = 1
 
-    def ensure_can_start(self, active_jobs: list[GenerationJob]) -> None:
-        if len(active_jobs) >= self.MAX_ACTIVE_JOBS:
+    def ensure_can_start(self, jobs: Iterable[GenerationJob]) -> None:
+        # 進行中（status.is_active）のジョブだけを数える。終了したジョブが混ざっても数えない
+        if sum(1 for job in jobs if job.status.is_active) >= self.MAX_ACTIVE_JOBS:
             raise GenerationAlreadyRunningError("別の生成が実行中です")
 ```
 
@@ -878,31 +940,53 @@ class JapaneseCalendar(ABC):
     """和暦変換（ドメイン層のインターフェース。暦データを持つ実装は infrastructure 層）"""
 
     @abstractmethod
-    def to_wareki(self, date: HistoricalDate) -> WarekiDate | None:
-        """変換できない・一意に決まらない場合は None"""
+    def candidates(self, date: HistoricalDate) -> frozenset[WarekiDate]:
+        """基準日に当たりうる和暦の元号と年（月日なし）。
+        改元の年・南北朝・旧暦の年の境目では複数、大宝より前は空"""
+
+
+@dataclass(frozen=True)
+class IssueDateNotationResult:
+    issue_date: IssueDate
+    note: str | None = None  # 表記の理由（歴史調査の不確実性に追記する）。空文字は不可
 
 
 class IssueDateNotation:
     """発行日の表記を決めるドメインサービス"""
 
+    FIRST_ERA_YEAR = 701      # 大宝。これより前は和暦を使わない［仮採用: TBD-19］
+    NEW_CALENDAR_YEAR = 1873  # 明治6年の改暦。これより前の月日は旧暦
+
     def __init__(self, calendar: JapaneseCalendar) -> None: ...
 
-    def notate(self, date: HistoricalDate, wareki_hint: WarekiDate | None) -> IssueDate: ...
+    def notate(
+        self, date: HistoricalDate, wareki_hint: WarekiDate | None = None
+    ) -> IssueDateNotationResult: ...
 ```
 
 **判定手順**:
 
-1. **紀元前・元号のない時代**: 年が701年（大宝元年）より前の場合は和暦を使わない［仮採用: TBD-19］。
+1. **紀元前・元号のない時代**: 年が701年（大宝元年）より前の場合は和暦を使わない［仮採用: TBD-19］。資料の和暦も使わず、理由も付けない。
    - 紀元前: `紀元前二五六〇年頃`（精度 `CIRCA_YEAR` は「頃」を付ける）
    - 紀元後: `西暦六〇〇年`
-2. **調査で和暦が得られた場合**: `wareki_hint` が基準日の年と矛盾しない（暦変換の結果と元号・年が一致する）ときは、それを採用する。旧暦の月日は資料の値を使う。
+2. **候補を求める**: `JapaneseCalendar.candidates` で、基準日に当たりうる元号と年の候補を求める。
+3. **資料の和暦を採用する**: `wareki_hint` の元号・年が候補のどれかと一致すれば、それを採用する。旧暦の月日は資料の値を使い、基準日の精度を超える月日は切り詰める。1873年以降は月日を基準日から取る。
    - 例: 黒船来航 → `嘉永六年六月三日`
-3. **暦変換**: `wareki_hint` がない場合は `JapaneseCalendar.to_wareki` で変換する。1873年（明治6年、改暦）以降は年月日まで変換する。それより前は元号と年だけを変換し、旧暦の月日は計算で補わない（当時の暦法による月日の換算を保証できないため）。
-4. **精度を守る**: 基準日の精度が年までなら、和暦でも年までしか表記しない（月日を補作しない）。
-5. **一意に決まらない場合**: 改元の年で元号が決まらない場合は、年までの和暦表記にできないため `西暦` 表記にする。1872年以前で和暦の月日が資料から得られない場合は、年までの和暦表記にする（例: `嘉永六年`）。採用した表記と理由は歴史調査の不確実性に追記する。
-6. **数字の表記**: 縦書きの作品に合わせ、漢数字で表記する。元号の年・月・日は位取りあり（`二十二日`）、西暦・紀元前の年は位取りなし（`紀元前二五六〇年`）とする。
+   - 一致しない場合は採用せず、理由「資料の和暦（安政元年）が基準日（西暦1853年）の元号・年と一致しないため採用しなかった」を付けて手順4に進む。
+4. **候補が1つ**: その元号・年で表記する。1873年以降は年月日まで、それより前は年まで（旧暦の月日は計算で補わない。当時の暦法による換算を保証できないため）。1872年以前で基準日に月があるのに旧暦の月が得られない場合（手順3で月日のない資料の和暦を採用した場合を含む）は、理由「1872年以前の旧暦の月日は資料から得られないため、年までの和暦で表記した」を付ける。
+5. **候補が0個・複数**: 西暦で年まで表記する（`西暦一八六八年`）。理由は「元号表で和暦に変換できないため西暦で表記した」（0個。701年など）または「元号が一意に決まらないため西暦で表記した」（複数。改元の年、旧暦の年の境目、南北朝）。
+6. **精度を守る**: 基準日の精度が年までなら、和暦でも年までしか表記しない（月日を補作しない）。年頃の精度は「頃」を付ける。
+7. **数字の表記**: 縦書きの作品に合わせ、漢数字で表記する。元号の年・月・日は位取りあり（`二十二日`、元年は `元年`、閏月は `閏`）、西暦・紀元前の年は位取りなし（`紀元前二五六〇年`）とする（`domain/services/kanji_numeral.py`）。
 
-暦データ（元号表、旧暦表）の具体的な実装方法は `docs/architecture.md` で決める。ドメイン層は標準ライブラリだけに依存させるため、暦データを持つ実装はinfrastructure層に置く。
+複数の理由は「。」でつなぐ。採用した表記と理由は歴史調査の不確実性に追記する。
+
+**候補の規則**（`TableJapaneseCalendar`、詳細は `docs/architecture.md` 5.4節）:
+
+- 旧暦の年: 1873年以降は西暦の年と同じ。1872年以前は、日の精度で1月21日より前は前年、3月2日より後は当年、その間は両方（旧暦の正月が入りうる範囲。［仮採用: TBD-19］）。月の精度は1〜3月を両方、年・年頃の精度は当年とする。
+- 日・月の精度: 期間の開始時点で有効な元号と、期間内に始まる元号。年・年頃の精度: 年の初めに有効な元号と、年の途中で始まる元号。南北朝は南朝・北朝の両方の系統の元号を候補にする。
+- 例: 1853年 → 嘉永6年、1854年 → 嘉永7年・安政元年（改元の年）、1853年2月10日 → 嘉永5年・6年（旧暦の年の境目）、1868年10月23日 → 明治元年、701年 → なし（大宝は年の途中で始まる）。
+
+暦データ（元号表）の実装は `docs/architecture.md` 5.4節で決める。ドメイン層は標準ライブラリだけに依存させるため、暦データを持つ実装はinfrastructure層に置く。
 
 ### 5.3 考証結果の判定と自動修正（PRD 10.2節, 10.3節）
 
@@ -912,39 +996,50 @@ class IssueDateNotation:
 - QA-11〜QA-14のいずれかが不合格なら「必須不合格」。改善項目の点数では補わない。
 
 **ステップ2: 改善項目の判定**
-- 改善項目（QA-15〜QA-18）のうち評価した項目の点数の平均を計算する。立て札は挿絵がないためQA-17を評価しない。
-- `平均点 >= しきい値` なら合格。しきい値の初期値は60点とし、評価データで調整する（設定で変更可能）。
+- 改善項目（QA-15〜QA-18）のうち評価した項目の点数の平均を計算する。立て札は挿絵がないためQA-17を評価しない。改善項目を1つも評価していなければ合格とする。
+- `平均点 >= しきい値` なら合格。しきい値（`score_threshold`、0〜100。範囲外は `ValueError`）の初期値は60点とし、評価データで調整する（設定 `review_score_threshold` で変更可能）。
 
-**ステップ3: 判定**
+**ステップ3: 判定（`ReviewResult.verdict(score_threshold)`）**
 
 | 必須項目 | 改善項目 | 判定（`ReviewVerdict`） |
 | --- | --- | --- |
-| すべて合格 | しきい値以上 | `PASS` |
-| すべて合格 | しきい値未満 | `NEEDS_REVISION`（改善項目の指摘を修正） |
-| 不合格あり | — | 指摘がすべて `fixable` なら `NEEDS_REVISION`、修正不能な指摘があれば `UNFIXABLE` |
+| すべて合格 | しきい値以上（評価なしを含む） | `PASS` |
+| すべて合格 | しきい値未満 | `NEEDS_REVISION`（改善項目の指摘を修正。指摘の `fixable` は見ない） |
+| 不合格あり | — | **不合格の必須項目に対する指摘**に修正不能（`fixable=False`）があれば `UNFIXABLE`、なければ `NEEDS_REVISION`（指摘がない場合も修正を試みる） |
+
+改善項目や合格した必須項目への修正不能な指摘では失敗させない（失敗の原因でない指摘でジョブを止めないため）。
 
 **ステップ4: 次の動作（`GenerationJob.decide_after_review`）**
 
 ```python
 class NextAction(Enum):
-    PROCEED_TO_TYPESET = "proceed_to_typeset"  # 組版へ進む
+    PROCEED_TO_TYPESET = "proceed_to_typeset"  # 組版へ進む（考証後）
+    PROCEED_TO_SAVE = "proceed_to_save"        # 保存へ進む（組版後）
     REVISE = "revise"                          # 対象箇所を修正して再考証
     FAIL = "fail"                              # 失敗理由を表示して終了
 
 
-def decide_after_review(self, result: ReviewResult, threshold: int) -> NextAction:
-    verdict = result.verdict(threshold)
+def decide_after_review(
+    self, result: ReviewResult, score_threshold: int, max_revisions: int
+) -> NextAction:
+    # 実行中かつ歴史考証の工程のときだけ呼べる（それ以外は InvalidJobTransitionError）。
+    # max_revisions < 0 は設定値の誤りとして ValueError。
+    verdict = result.verdict(score_threshold)
     if verdict is ReviewVerdict.PASS:
         return NextAction.PROCEED_TO_TYPESET
-    if verdict is ReviewVerdict.UNFIXABLE:
-        return NextAction.FAIL
-    if self.revision_count >= self.MAX_REVISIONS:
+    if verdict is ReviewVerdict.UNFIXABLE or self.revision_count >= max_revisions:
         return NextAction.FAIL          # 上限到達: 完成品として保存しない（TBD-10）
-    self.revision_count += 1
+    self._revision_count += 1
     return NextAction.REVISE
 ```
 
-修正では、指摘の `target` に挙がった構成要素だけを記者・絵師に再生成させる（必要な箇所だけ修正: PRD 10.3節）。`target` がない指摘は記事全体（表題・見出し・本文）を対象とする。
+`FAIL` を返しても状態は変えない。失敗理由（`FailureReason`）の文言を決めるのはワークフロー（6.3節）で、`fail` を呼ぶのはユースケース（`RunGenerationJob`）の責務とする。
+
+**ステップ5: 組版後の次の動作（`GenerationJob.decide_after_typeset`）**
+
+組版で下限の文字サイズでも枠に収まらず短縮が必要なら、考証後の修正と同じ回数・上限で `REVISE`（記者が対象の文章を短くして再考証）を返す。上限に達していれば `FAIL`（状態は変えない）。短縮が不要なら `PROCEED_TO_SAVE`。実行中かつ組版の工程でだけ呼べる（それ以外は `InvalidJobTransitionError`、負の上限は `ValueError`）。`decide_after_review` は `PROCEED_TO_SAVE` を、`decide_after_typeset` は `PROCEED_TO_TYPESET` を返さない。
+
+**修正の対象（`ReviewResult.revision_targets(medium)`）**: 指摘の `target` に挙がった構成要素だけを記者・絵師に再生成させる（必要な箇所だけ修正: PRD 10.3節）。`target` がない指摘は記事全体（表題・見出し・本文）を対象とする。自動修正で作り直すのは文章（表題・見出し・本文）と挿絵だけで、発行元・発行日（利用者の入力と暦の計算で決まる）と背景（テンプレート既定。AIでの生成は利用者が部分再生成で指示したときだけ: 6.3節）は作り直さない。媒体にない構成要素も除き、対象が残らなければ記事全体を対象とする。
 
 ### 5.4 部分再生成で新バージョンを作る（FR-305, FR-309）
 
@@ -954,13 +1049,34 @@ def decide_after_review(self, result: ReviewResult, threshold: int) -> NextActio
 class VersionDraftFactory:
     """元バージョンから新バージョンの中身を作る（ドメインサービス）"""
 
-    def derive(self, base: Version, changes: "ElementChanges", origin: VersionOrigin) -> "VersionDraft":
+    def derive(self, base: Version, changes: ElementChanges, kind: VersionOriginKind,
+               instruction: str | None = None,
+               settings: GenerationSettings | None = None) -> VersionDraft:
         """changes に含まれる構成要素だけを差し替え、それ以外は base から引き継ぐ"""
+
+
+@dataclass(frozen=True)
+class ElementChanges:
+    """構成要素の変更内容（値オブジェクト）。値を指定した項目が変更した構成要素になる"""
+    title: str | None = None                # → TITLE
+    headline: str | None = None             # → HEADLINE
+    body: str | None = None                 # → BODY
+    publisher: Publisher | None = None      # → PUBLISHER
+    issue_date_text: str | None = None      # → ISSUE_DATE（基準日は変えない）
+    background: ImageAsset | None = None    # → BACKGROUND
+    illustration: ImageAsset | None = None  # → ILLUSTRATION
+    claims: tuple[Claim, ...] = ()          # 変更した文章の構成要素の新しい記述
+    # 検証（ValueError）: 変更が1つ以上。背景・挿絵は同じ種類の素材。
+    # 記述の対象は変更した文章の構成要素（表題・見出し・本文）だけ
 ```
 
+- 由来は引数の `kind` と `changes.changed_elements`、生成設定の追加指示から作る（由来の変更した構成要素を `changes` と食い違わせないため）。`kind` が新規生成なら `DomainError`。
 - 変更対象の構成要素が媒体仕様にない場合は `ElementNotInMediumError`。
-- 文章を変更した場合、変更した構成要素に属する `Claim` を差し替える。変更しない要素の `Claim` は引き継ぐ。
-- 背景・挿絵・文章のどれを変えても、完成画像とサムネイルは組版し直す（完成画像は常に新しい素材になる）。
+- 文章を変更した構成要素の記述は、元の記述をすべて捨てて `changes.claims` に置き換える（空なら記述なし）。手動編集の「創作（ユーザー編集）」の記述は、呼び出し側（ユースケース）が作って `claims` に入れる。変更しない構成要素の記述は引き継ぐ。
+- 考証結果は `None`（MVPは部分再生成・手動編集で再考証しない）。
+- 生成設定は、引数 `settings` があればそれ、なければ元バージョンの設定の追加指示を `instruction` に置き換えたもの。いずれも発行元は新しい下書きの発行元に合わせる。`settings` と異なる `instruction` を渡した場合は `DomainError`。由来の追加指示は最終的な生成設定の追加指示と同じ値にする。
+- 背景・挿絵だけを変更した場合、記述（`Claim`）は引き継ぐ（記述の対象は文章の構成要素に限るため、画像の変更で記述は変わらない）。
+- 背景・挿絵・文章のどれを変えても、完成画像とサムネイルは組版し直す（完成画像は常に新しい素材になる）。派生した下書きは要組版（`needs_rendering=True`）で、`with_rendered` で組版済みにするまで保存できない。
 - 発行日の基準日・報道時点・出来事の意味を変える編集（FR-309, P1）は、MVPでは手動編集の対象を「発行日の表記」に限り、基準日は変えない。基準日を変える編集は、関連する記事・画像・参考資料を再評価する流れとしてP1で追加する。
 
 ### 5.5 組版の収まり判定（FR-208, QA-03）
@@ -1053,7 +1169,7 @@ sequenceDiagram
 **フロー説明**:
 
 1. 入力値を値オブジェクトに変換する。空入力などは生成開始前に400エラーで返す（FR-008）。発行元・媒体の未指定時は初期値（時空報知堂・瓦版）を使う（FR-009）。
-2. 同時生成ポリシーを確認し、実行中のジョブがあれば409エラーで返す（NFR-15）。
+2. 同時生成ポリシーを確認し、進行中のジョブがあれば409エラーで返す（NFR-15）。
 3. ジョブを `QUEUED` で保存し、すぐに `job_id` を返す。生成本体はバックグラウンドで実行し、API応答を待たせない（NFR-14）。
 4. ワークフローの各工程の開始時に、ジョブの工程を保存する。画面はポーリングで工程を表示する（FR-601, FR-602）。
 5. 確認画面を挟まずに完成まで進める（FR-005）。曖昧な出来事は歴史調査エージェントが代表日を選ぶ（FR-006）。
@@ -1098,7 +1214,9 @@ flowchart TD
 
 **画像生成の指示**（FR-209）: 絵師エージェントは、画像生成指示に「文字・記号を描かない」旨を必ず含める。文字はすべて組版で合成する。
 
-**記事と画像の並列実行**: 記事執筆と挿絵生成は、どちらも編集方針だけに依存するため並列に実行する。歴史考証は両方の完了を待つ。
+**記事と画像の並列実行**: 記事執筆と挿絵生成は、どちらも編集方針だけに依存するため並列に実行する（`asyncio.TaskGroup`。片方が失敗したら他方を取り消す）。歴史考証は両方の完了を待つ。ジョブは現在の工程を1つしか持たないため、並列実行中は記事執筆（WRITING）を表示し、終了後に挿絵生成（ILLUSTRATING）を記録する。立て札は挿絵生成の工程を通らない。
+
+**失敗理由の決め方**: ワークフローは、考証の判定が修正不能なら「歴史考証で修正できない問題が見つかりました」、上限到達なら「歴史考証の修正が上限に達しました」に主な指摘（最大3件）を付けて、組版で収まらない（短縮の上限、文章以外が収まらない、短縮後の再考証で上限）なら「文章が枠に収まりませんでした」として `GenerationFailedError`（再試行可）を送出する。それ以外の例外の失敗理由はユースケース（`RunGenerationJob`）が決める（12.1節）。
 
 ### 6.4 部分再生成（UC-04, UC-05）
 
@@ -1322,7 +1440,10 @@ GET /api/works/{work_id}/versions/{number}
   },
   "review_performed": true,
   "saved_at": "2026-12-19T10:05:00+09:00",
-  "versions": [{"number": 1, "saved_at": "..."}, {"number": 2, "saved_at": "..."}]
+  "versions": [
+    {"number": 1, "parent_number": null, "origin_kind": "initial", "saved_at": "..."},
+    {"number": 2, "parent_number": 1, "origin_kind": "regeneration", "saved_at": "..."}
+  ]
 }
 ```
 
@@ -1345,19 +1466,19 @@ GET /api/works/{work_id}/versions/{number}/commentary
   "reporting_point": {"date_text": "1853年7月8日（嘉永6年6月3日）", "place": "浦賀周辺", "selection_reason": "..."},
   "uncertainties": ["..."],
   "claims": [
-    {"text": "黒き蒸気船四艘", "kind": "fact", "target": "headline", "sources": ["s1"], "note": ""},
+    {"text": "黒き蒸気船四艘", "kind": "fact", "target": "headline", "sources": ["5b1c..."], "note": ""},
     {"text": "町人ども大いに騒ぎ", "kind": "fiction", "target": "body", "sources": [], "note": "当時の様子を想像した脚色"}
   ],
   "sources": [
-    {"id": "s1", "title": "...", "origin": "...", "url": "https://...", "retrieved_at": "...", "excerpt": "..."}
+    {"id": "5b1c...", "title": "...", "origin": "...", "url": "https://...", "retrieved_at": "...", "excerpt": "..."}
   ],
-  "later_developments": [{"description": "翌年、日米和親条約が結ばれた", "date_text": "1854年"}],
+  "later_developments": [{"description": "翌年、日米和親条約が結ばれた", "date_text": "1854年", "sources": []}],
   "review": {"performed": true, "mandatory_passed": {"QA-11": true}, "scores": {"QA-16": 78}},
   "disclaimer": "この作品は史実に基づいてAIが創作したものです。実在の史料ではありません。"
 }
 ```
 
-歴史解説画面では、現代の視点からの日付（西暦）も併記してよい。作品本体（完成画像）は和暦のみで表記する（FR-105）。
+歴史解説画面では、現代の視点からの日付（西暦）も併記してよい。作品本体（完成画像）は和暦のみで表記する（FR-105）。参考資料の `id` は UUID で、記述・後世の情報の `sources` はその `id` を指す。報道時点の日付は西暦で示し、資料から得た和暦があれば括弧で併記する（紀元前は「紀元前」、おおよその年は「頃」を付ける）。
 
 ### 8.6 部分再生成
 
@@ -1418,6 +1539,20 @@ POST /api/works/{work_id}/versions/{number}/edits
 ```
 
 内部例外のメッセージ・スタックトレース・APIキーはレスポンスに含めない（NFR-17）。
+
+共通で使うエラーコード:
+
+| HTTPステータス | code | 発生する場面 |
+| --- | --- | --- |
+| 400 | `INVALID_INPUT` | 入力検証エラー。`details.errors` に `field` と `message` の一覧を入れる（入力値そのものは含めない） |
+| 404 | `NOT_FOUND` | 未定義のAPIパス、作品・バージョンが存在しない |
+| 405 | `METHOD_NOT_ALLOWED` | 許可されていないHTTPメソッド |
+| 409 | `GENERATION_ALREADY_RUNNING` | 別の生成が実行中 |
+| 422 | `LAYOUT_OVERFLOW` | 組版で枠に収まらない |
+| 500 | `INTERNAL_ERROR` | 想定外の例外（固定メッセージのみ） |
+| その他 | `HTTP_{status}` | 上記以外のHTTPエラー |
+
+Hostヘッダーが許可されていないリクエストは、ミドルウェアがプレーンテキストの400で拒否する（共通形式の対象外）。
 
 ---
 
@@ -1495,12 +1630,10 @@ erDiagram
         string id PK
         string kind
         string origin
-        string file_path
         int width
         int height
         string sha256
         string prompt
-        datetime created_at
     }
     REVIEW {
         string version_id PK
@@ -1513,7 +1646,7 @@ erDiagram
         string id PK
         string kind
         string status
-        string work_id FK
+        string work_id
         string base_version_id
         string target_elements
         string current_step
@@ -1539,7 +1672,8 @@ erDiagram
 ```
 
 - `VERSION` と `IMAGE_ASSET` は多対多（中間表 `VERSION_ASSET` に役割を持たせる）。同じ背景素材を複数のバージョンが共有できる。
-- 画像ファイルは `data/assets/` 配下に `asset_id` をファイル名として保存する。ファイルパスはユーザー入力から作らない。
+- 画像ファイルは `data/assets/` 配下に `asset_id` をファイル名として保存する。ファイルパスはユーザー入力から作らず、DBにも保存しない（`asset_id` から決まる）。
+- 生成ジョブから作品へは集約をまたぐID参照のため、物理テーブルでは外部キーを張らない（`docs/architecture.md` 6.2節）。
 
 ---
 
@@ -1560,7 +1694,7 @@ erDiagram
 ### 10.3 秘密情報・接続制限（NFR-17）
 
 - OpenAIのAPIキーは環境変数（`.env`、Git管理外）から読み込み、APIレスポンス・画面・ログに出さない。
-- サーバーは `127.0.0.1` だけで待ち受ける。CORSは開発用のフロントエンドのオリジンだけを許可する。
+- サーバーは `127.0.0.1` だけで待ち受ける。CORSは設定せず（開発時はViteのプロキシで同一オリジン）、Hostヘッダーを `127.0.0.1` / `localhost` に限定する。
 
 ### 10.4 ファイルアクセス
 
@@ -1600,13 +1734,17 @@ erDiagram
 | 認証・課金エラー | AIエージェント | 即時に失敗（再試行不可） | 「OpenAI APIキーまたは利用設定を確認してください」 |
 | 考証の上限到達 | 生成ジョブ | 失敗（再試行可）。作品は保存しない | 「歴史考証の修正が上限に達しました」と主な指摘内容 |
 | 組版で収まらない | 組版 | 文字サイズ調整 → 短縮依頼 → 上限到達で失敗 | 「文章が枠に収まりませんでした」 |
+| 組版の失敗 | 組版（ブラウザの起動・描画） | 失敗（再試行可）。詳細はログのみ | 「完成画像を作れませんでした」 |
 | 保存失敗 | リポジトリ | トランザクションを取り消し、失敗（再試行可） | 「作品を保存できませんでした」 |
+| ジョブが存在しない | ユースケース | 404を返す | 「ジョブが見つかりません」 |
+| アプリの停止による中断 | 起動時の中断ジョブ整理（UC-15） | 進行中だったジョブを失敗（再試行可） | 「アプリが停止したため中断されました」 |
 | 作品・バージョンが存在しない | ユースケース | 404を返す | 「作品が見つかりません」 |
 | 想定外のエラー | 全般 | ログに詳細を記録し、失敗（再試行可） | 「予期しないエラーが発生しました」 |
 
 ### 12.2 失敗時の整合性（QA-06, NFR-19）
 
 - 作品・バージョンの保存は、完成したバージョンの中身がそろった後に1トランザクションで行う。途中の失敗では作品を作らない・変更しない。
+- 作品とジョブは別の集約・別のトランザクションで保存する。作品を保存した後にジョブの完了を保存できなければ、保存した作品を削除してから失敗を記録する（失敗時に作品を残さない: FR-605）。保存工程（作品の保存〜完了の保存）はアプリ終了時のタスク取り消しから守る。失敗の記録はベストエフォートで、それも失敗したらログに出し、次回起動時の中断ジョブ整理で失敗にする。
 - 画像ファイルは保存前に書き込むため、DB保存に失敗すると参照されないファイルが残る。参照されない素材は削除せず残し、後で整理できるようにする（安全側に倒す）。
 - 部分再生成の失敗時は、元バージョンが表示されたままにする。
 
@@ -1622,7 +1760,9 @@ PRD 11.1節の方針に従う。外部AI APIは通常の自動テストではモ
 - `Work`: 初回バージョン、連番の採番、存在しない元バージョン、媒体の不一致、過去バージョンの取得
 - `GenerationJob`: 許可された状態遷移と禁止された遷移、終了後の変更禁止、自動修正の上限
 - `ReviewResult.verdict` と `decide_after_review`: 必須不合格を点数で補わないこと、上限到達で失敗
-- `IssueDateNotation`: 和暦ヒントの採用、精度を超える月日を補作しないこと、紀元前・701年以前の表記、漢数字
+- `decide_after_typeset` と `ReviewResult.revision_targets`: 短縮と考証の回数の共有、背景・発行元・発行日を自動修正の対象にしないこと
+- `IssueDateNotation`: 和暦ヒントの採用と不一致の理由、精度を超える月日を補作しないこと、紀元前・701年以前の表記、候補が0個・複数のときの西暦表記と理由、漢数字
+- `TableJapaneseCalendar`: 改元日の前後、旧暦の年の境目、南北朝の両系統、大宝より前、元号表の検査（系統ごとの昇順、元年と開始日の関係、出典の記録）
 - `VersionDraftFactory`: 対象外の構成要素の維持、記述の分類の差し替え、媒体にない要素の拒否
 - `GenerationConcurrencyPolicy`: 実行中ジョブがあるときの拒否
 

@@ -1,0 +1,48 @@
+/* 立て札: 木板、墨書き風の太い明朝、右に表題、中央に告知内容、左に発行日・発行元. 挿絵なし */
+
+.frame {
+  position: absolute;
+  inset: calc(56 * var(--u));
+  border: calc(10 * var(--u)) solid rgba(60, 38, 20, 0.85);
+}
+
+[data-element="title"] {
+  --base-size: 170;
+  right: calc(150 * var(--u));
+  top: calc(160 * var(--u));
+  width: calc(240 * var(--u));
+  height: calc(1500 * var(--u));
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+[data-element="body"] {
+  --base-size: 56;
+  right: calc(440 * var(--u));
+  top: calc(220 * var(--u));
+  width: calc(680 * var(--u));
+  height: calc(1400 * var(--u));
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+/* 発行日・発行元は左端に縦書き. 本文の枠と重ならない. 下限の倍率（0.8）で発行日16文字・発行元30文字（2列）が収まる */
+[data-element="issue_date"] {
+  --base-size: 52;
+  left: calc(280 * var(--u));
+  top: calc(960 * var(--u));
+  width: calc(110 * var(--u));
+  height: calc(900 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+[data-element="publisher"] {
+  --base-size: 60;
+  left: calc(110 * var(--u));
+  top: calc(1100 * var(--u));
+  width: calc(150 * var(--u));
+  height: calc(780 * var(--u));
+  font-weight: 800;
+  line-height: 1.2;
+}

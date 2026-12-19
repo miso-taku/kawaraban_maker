@@ -1,24 +1,44 @@
 [project]
-name = "claude-code-work"
+name = "kawaraban-maker"
 version = "0.1.0"
-description = "スペック駆動開発テンプレート（DDD × TDD）"
+description = "時空報知堂: 歴史上の出来事を当時の瓦版・立札風に生成するローカルWebアプリ"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.168.3",
+    "jinja2>=3.1.6,<4.0",
     "openai>=3.74.1",
+    "pillow>=13.0.0,<14.0",
+    "playwright>=1.66.1,<2.0",
     "project-dashboard",
+    "pydantic-ai-slim[openai]>=1.107.12",
+    "pydantic-graph>=1.0,<2.0",
+    "pydantic-settings>=2.16.4",
+    "uvicorn[standard]>=0.58.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
+    "import-linter>=2.18",
+    "mypy>=2.5.0",
     "pytest>=8.0",
+    "pytest-asyncio>=1.5.0",
     "pytest-cov>=5.0",
     "ruff>=0.8",
 ]
 
-# アプリ本体（src/ 配下）が実装されるまでは、ルートは配布物を持たない仮想プロジェクトとする。
-# TaskCLI 実装時に package = true へ変更し、build-system と src レイアウト設定を追加する。
+[project.scripts]
+kawaraban = "kawaraban_maker.presentation.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kawaraban_maker"]
+
 [tool.uv]
-package = false
+package = true
 
 [tool.uv.workspace]
 members = ["tools/dashboard"]
@@ -27,22 +47,112 @@ members = ["tools/dashboard"]
 project-dashboard = { workspace = true }
 
 [tool.pytest.ini_options]
-# アプリ本体のテスト（tests/）を作成したら "tests" を先頭に追加する
-testpaths = ["tools/dashboard/tests"]
+testpaths = ["tests", "tools/dashboard/tests"]
+pythonpath = ["."]
+addopts = "-m 'not ai_eval' --import-mode=importlib"
+asyncio_mode = "auto"
+markers = [
+    "typesetting: Playwright（Chromium）を使う組版テスト",
+    "ai_eval: 実際のOpenAI APIを呼ぶ品質評価（既定では実行しない）",
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["frontend", "data", ".steering"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["project_dashboard"]
+known-first-party = ["kawaraban_maker", "project_dashboard"]
 
 [tool.ruff.lint.per-file-ignores]
 # CSS/HTMLテンプレート文字列は行分割すると可読性が下がるため長行を許容する
 "tools/dashboard/src/project_dashboard/presentation/html_renderer.py" = ["E501"]
 
 [tool.coverage.run]
-source = ["tools/dashboard/src"]
+source = ["src/kawaraban_maker", "tools/dashboard/src"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[tool.importlinter]
+root_package = "kawaraban_maker"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "domain層は他の層・外部ライブラリに依存しない"
+type = "forbidden"
+source_modules = ["kawaraban_maker.domain"]
+forbidden_modules = [
+    "kawaraban_maker.application",
+    "kawaraban_maker.infrastructure",
+    "kawaraban_maker.presentation",
+    "pydantic",
+    "pydantic_settings",
+    "fastapi",
+    "starlette",
+    "uvicorn",
+    "openai",
+    "sqlite3",
+    "jinja2",
+    "PIL",
+    "playwright",
+    "pydantic_graph",
+    "pydantic_ai",
+]
+
+[[tool.importlinter.contracts]]
+name = "application層は他の層・技術ライブラリに依存しない"
+type = "forbidden"
+source_modules = ["kawaraban_maker.application"]
+forbidden_modules = [
+    "kawaraban_maker.infrastructure",
+    "kawaraban_maker.presentation",
+    "pydantic_settings",
+    "fastapi",
+    "starlette",
+    "uvicorn",
+    "openai",
+    "sqlite3",
+    "jinja2",
+    "PIL",
+    "playwright",
+    "pydantic_graph",
+    "pydantic_ai",
+]
+
+[[tool.importlinter.contracts]]
+name = "infrastructure層はpresentation層・ユースケースに依存しない"
+type = "forbidden"
+source_modules = ["kawaraban_maker.infrastructure"]
+forbidden_modules = ["kawaraban_maker.presentation", "kawaraban_maker.application.usecases"]
+
+[[tool.importlinter.contracts]]
+name = "presentation層はbootstrap以外でinfrastructure層に依存しない"
+type = "forbidden"
+source_modules = ["kawaraban_maker.presentation.api", "kawaraban_maker.presentation.cli"]
+forbidden_modules = ["kawaraban_maker.infrastructure"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "APIはComposition Rootに依存しない（循環防止）"
+type = "forbidden"
+source_modules = ["kawaraban_maker.presentation.api"]
+forbidden_modules = ["kawaraban_maker.presentation.bootstrap", "kawaraban_maker.presentation.cli"]
+
+[[tool.importlinter.contracts]]
+name = "作品集約と生成ジョブ集約は互いにimportしない（ID参照）"
+type = "independence"
+modules = [
+    "kawaraban_maker.domain.models.work",
+    "kawaraban_maker.domain.models.generation_job",
+]

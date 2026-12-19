@@ -1,0 +1,71 @@
+/* 瓦版: 和紙、木版印刷風の太い明朝、右上に表題・見出し、左上に挿絵、下段に本文 */
+
+.frame {
+  position: absolute;
+  inset: calc(48 * var(--u));
+  border: calc(6 * var(--u)) solid #2b2118;
+  outline: calc(2 * var(--u)) solid #2b2118;
+  outline-offset: calc(-18 * var(--u));
+}
+
+[data-element="title"] {
+  --base-size: 150;
+  right: calc(96 * var(--u));
+  top: calc(96 * var(--u));
+  width: calc(210 * var(--u));
+  height: calc(900 * var(--u));
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+[data-element="headline"] {
+  --base-size: 76;
+  right: calc(320 * var(--u));
+  top: calc(120 * var(--u));
+  width: calc(130 * var(--u));
+  height: calc(860 * var(--u));
+  font-weight: 700;
+  line-height: 1.3;
+  color: #7a1d12;
+}
+
+.illustration {
+  left: calc(96 * var(--u));
+  top: calc(96 * var(--u));
+  width: calc(940 * var(--u));
+  height: calc(900 * var(--u));
+}
+
+[data-element="body"] {
+  --base-size: 42;
+  right: calc(96 * var(--u));
+  top: calc(1040 * var(--u));
+  width: calc(1344 * var(--u));
+  height: calc(760 * var(--u));
+  font-weight: 500;
+  line-height: 1.7;
+  border-top: calc(3 * var(--u)) solid #2b2118;
+  padding-top: calc(24 * var(--u));
+}
+
+/* 発行日・発行元は下段に横書き. 下限の倍率（0.8）で発行日16文字・発行元30文字（2行）が収まる */
+[data-element="issue_date"] {
+  --base-size: 40;
+  left: calc(96 * var(--u));
+  top: calc(1824 * var(--u));
+  width: calc(560 * var(--u));
+  height: calc(96 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+[data-element="publisher"] {
+  --base-size: 44;
+  right: calc(96 * var(--u));
+  top: calc(1816 * var(--u));
+  width: calc(760 * var(--u));
+  height: calc(104 * var(--u));
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: right;
+}

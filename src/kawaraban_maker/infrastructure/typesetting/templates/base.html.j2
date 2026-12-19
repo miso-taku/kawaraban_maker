@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'">
+<link rel="stylesheet" href="/templates/base.css">
+<link rel="stylesheet" href="/templates/{{ medium }}.css">
+</head>
+<body>
+<main class="canvas" style="--canvas-width: {{ canvas_width }}px; --canvas-height: {{ canvas_height }}px; background-image: url('/assets/{{ background_id }}')">
+  <div class="frame"></div>
+{% block content %}{% endblock %}
+  <div class="ai-notice">{{ ai_notice }}</div>
+</main>
+</body>
+</html>

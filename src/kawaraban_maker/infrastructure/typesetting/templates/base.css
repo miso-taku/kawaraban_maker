@@ -1,0 +1,61 @@
+/* 共通: 同梱フォント、紙面、文字領域、AIによる創作の表記 */
+/* 位置・大きさは 1536 x 2048 の紙面を基準にした値に --u（基準1px）を掛けて決める */
+
+@font-face {
+  font-family: "Noto Serif JP";
+  src: url("/fonts/NotoSerifJP-VF.ttf") format("truetype");
+  font-weight: 200 900;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #000;
+}
+
+.canvas {
+  --u: calc(var(--canvas-width) / 1536);
+  position: relative;
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  font-family: "Noto Serif JP", serif;
+  color: #1d1712;
+  font-kerning: normal;
+}
+
+.text {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-break: strict;
+  font-size: calc(var(--base-size) * var(--scale) * var(--u));
+}
+
+.vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+.illustration {
+  position: absolute;
+  object-fit: contain;
+}
+
+/* AIによる創作の表記（FR-210）. すべての媒体で枠の内側の右下に置く */
+.ai-notice {
+  position: absolute;
+  right: calc(84 * var(--u));
+  bottom: calc(80 * var(--u));
+  padding: calc(4 * var(--u)) calc(16 * var(--u));
+  font-size: calc(26 * var(--u));
+  font-weight: 500;
+  color: #fff;
+  background: rgba(29, 23, 18, 0.78);
+  border-radius: calc(6 * var(--u));
+}

@@ -1,0 +1,2195 @@
+{
+  "source": "https://ja.wikipedia.org/wiki/元号一覧_(日本)（版 oldid=111584131）",
+  "calendar": "proleptic_gregorian",
+  "notes": [
+    "開始日は改元日。出典で1582年以前（天正まで）のユリウス暦の日付は、ユリウス通日を経由して先発グレゴリオ暦に換算した。",
+    "first_year は元年の西暦年（旧暦の年）。改元が旧暦11・12月で開始日が翌年1月の元号（天延・長和・嘉保・永長・建保・安貞・徳治・正平・寛正・文禄・正保・天保・弘化・安政）は、出典の開始日の年ではなく一般的な元号表の元年（前年）とした。",
+    "天元・承徳・元仁・暦仁・正中は、ユリウス暦12月下旬の改元日が換算で翌年1月になるため、first_year（出典の元年）が開始日の前年になる。",
+    "明治は出典の始期（1868年1月25日、立年改元による遡及）ではなく、実際の改元日（1868年10月23日）とした。報道時点の発行日として当時の表記（慶応4年）を優先するため。",
+    "lines は系統。南北朝以外は south・north の両方。元弘は南朝、正慶は北朝の系統とした。",
+    "南朝の元中に終了日 end（南北朝合一の1392年11月19日、ユリウス暦）を付けた。合一後は北朝の系統の明徳だけが有効になる。",
+    "文中は出典に改元の日がない（1372年5月）ため、1372年5月1日（ユリウス暦）を仮の開始日とした。"
+  ],
+  "eras": [
+    {
+      "name": "大宝",
+      "first_year": 701,
+      "start": "0701-05-07",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "慶雲",
+      "first_year": 704,
+      "start": "0704-06-20",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "和銅",
+      "first_year": 708,
+      "start": "0708-02-11",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "霊亀",
+      "first_year": 715,
+      "start": "0715-10-07",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "養老",
+      "first_year": 717,
+      "start": "0717-12-28",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "神亀",
+      "first_year": 724,
+      "start": "0724-03-07",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天平",
+      "first_year": 729,
+      "start": "0729-09-06",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天平感宝",
+      "first_year": 749,
+      "start": "0749-05-08",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天平勝宝",
+      "first_year": 749,
+      "start": "0749-08-23",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天平宝字",
+      "first_year": 757,
+      "start": "0757-09-10",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天平神護",
+      "first_year": 765,
+      "start": "0765-02-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "神護景雲",
+      "first_year": 767,
+      "start": "0767-09-17",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "宝亀",
+      "first_year": 770,
+      "start": "0770-10-27",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天応",
+      "first_year": 781,
+      "start": "0781-02-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "延暦",
+      "first_year": 782,
+      "start": "0782-10-04",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "大同",
+      "first_year": 806,
+      "start": "0806-06-12",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "弘仁",
+      "first_year": 810,
+      "start": "0810-10-24",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天長",
+      "first_year": 824,
+      "start": "0824-02-12",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "承和",
+      "first_year": 834,
+      "start": "0834-02-18",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "嘉祥",
+      "first_year": 848,
+      "start": "0848-07-20",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "仁寿",
+      "first_year": 851,
+      "start": "0851-06-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "斉衡",
+      "first_year": 854,
+      "start": "0854-12-27",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天安",
+      "first_year": 857,
+      "start": "0857-03-24",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "貞観",
+      "first_year": 859,
+      "start": "0859-05-24",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元慶",
+      "first_year": 877,
+      "start": "0877-06-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "仁和",
+      "first_year": 885,
+      "start": "0885-03-15",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛平",
+      "first_year": 889,
+      "start": "0889-06-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "昌泰",
+      "first_year": 898,
+      "start": "0898-05-24",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "延喜",
+      "first_year": 901,
+      "start": "0901-09-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "延長",
+      "first_year": 923,
+      "start": "0923-06-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "承平",
+      "first_year": 931,
+      "start": "0931-05-21",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天慶",
+      "first_year": 938,
+      "start": "0938-06-27",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天暦",
+      "first_year": 947,
+      "start": "0947-05-20",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天徳",
+      "first_year": 957,
+      "start": "0957-11-26",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "応和",
+      "first_year": 961,
+      "start": "0961-03-10",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "康保",
+      "first_year": 964,
+      "start": "0964-08-24",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "安和",
+      "first_year": 968,
+      "start": "0968-09-13",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天禄",
+      "first_year": 970,
+      "start": "0970-05-08",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天延",
+      "first_year": 973,
+      "start": "0974-01-21",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "貞元",
+      "first_year": 976,
+      "start": "0976-08-16",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天元",
+      "first_year": 978,
+      "start": "0979-01-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永観",
+      "first_year": 983,
+      "start": "0983-06-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛和",
+      "first_year": 985,
+      "start": "0985-05-24",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永延",
+      "first_year": 987,
+      "start": "0987-05-10",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永祚",
+      "first_year": 989,
+      "start": "0989-09-15",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正暦",
+      "first_year": 990,
+      "start": "0990-12-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長徳",
+      "first_year": 995,
+      "start": "0995-03-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長保",
+      "first_year": 999,
+      "start": "0999-02-06",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛弘",
+      "first_year": 1004,
+      "start": "1004-08-14",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長和",
+      "first_year": 1012,
+      "start": "1013-02-14",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛仁",
+      "first_year": 1017,
+      "start": "1017-05-27",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "治安",
+      "first_year": 1021,
+      "start": "1021-03-23",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "万寿",
+      "first_year": 1024,
+      "start": "1024-08-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長元",
+      "first_year": 1028,
+      "start": "1028-08-24",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長暦",
+      "first_year": 1037,
+      "start": "1037-05-15",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長久",
+      "first_year": 1040,
+      "start": "1040-12-22",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛徳",
+      "first_year": 1044,
+      "start": "1044-12-22",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永承",
+      "first_year": 1046,
+      "start": "1046-05-28",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天喜",
+      "first_year": 1053,
+      "start": "1053-02-08",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "康平",
+      "first_year": 1058,
+      "start": "1058-09-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "治暦",
+      "first_year": 1065,
+      "start": "1065-09-10",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "延久",
+      "first_year": 1069,
+      "start": "1069-05-12",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "承保",
+      "first_year": 1074,
+      "start": "1074-09-22",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "承暦",
+      "first_year": 1077,
+      "start": "1077-12-11",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永保",
+      "first_year": 1081,
+      "start": "1081-03-28",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "応徳",
+      "first_year": 1084,
+      "start": "1084-03-21",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛治",
+      "first_year": 1087,
+      "start": "1087-05-17",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "嘉保",
+      "first_year": 1094,
+      "start": "1095-01-29",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永長",
+      "first_year": 1096,
+      "start": "1097-01-09",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "承徳",
+      "first_year": 1097,
+      "start": "1098-01-02",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "康和",
+      "first_year": 1099,
+      "start": "1099-09-21",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長治",
+      "first_year": 1104,
+      "start": "1104-03-15",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "嘉承",
+      "first_year": 1106,
+      "start": "1106-05-20",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天仁",
+      "first_year": 1108,
+      "start": "1108-09-16",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天永",
+      "first_year": 1110,
+      "start": "1110-08-07",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永久",
+      "first_year": 1113,
+      "start": "1113-09-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元永",
+      "first_year": 1118,
+      "start": "1118-05-02",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "保安",
+      "first_year": 1120,
+      "start": "1120-05-16",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天治",
+      "first_year": 1124,
+      "start": "1124-05-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "大治",
+      "first_year": 1126,
+      "start": "1126-02-22",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天承",
+      "first_year": 1131,
+      "start": "1131-03-07",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長承",
+      "first_year": 1132,
+      "start": "1132-09-28",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "保延",
+      "first_year": 1135,
+      "start": "1135-06-17",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永治",
+      "first_year": 1141,
+      "start": "1141-08-20",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "康治",
+      "first_year": 1142,
+      "start": "1142-06-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天養",
+      "first_year": 1144,
+      "start": "1144-04-04",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "久安",
+      "first_year": 1145,
+      "start": "1145-08-19",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "仁平",
+      "first_year": 1151,
+      "start": "1151-02-21",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "久寿",
+      "first_year": 1154,
+      "start": "1154-12-11",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "保元",
+      "first_year": 1156,
+      "start": "1156-05-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "平治",
+      "first_year": 1159,
+      "start": "1159-05-16",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永暦",
+      "first_year": 1160,
+      "start": "1160-02-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "応保",
+      "first_year": 1161,
+      "start": "1161-10-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長寛",
+      "first_year": 1163,
+      "start": "1163-05-11",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永万",
+      "first_year": 1165,
+      "start": "1165-07-21",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "仁安",
+      "first_year": 1166,
+      "start": "1166-09-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "嘉応",
+      "first_year": 1169,
+      "start": "1169-05-13",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "承安",
+      "first_year": 1171,
+      "start": "1171-06-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "安元",
+      "first_year": 1175,
+      "start": "1175-08-23",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "治承",
+      "first_year": 1177,
+      "start": "1177-09-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "養和",
+      "first_year": 1181,
+      "start": "1181-09-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寿永",
+      "first_year": 1182,
+      "start": "1182-07-06",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元暦",
+      "first_year": 1184,
+      "start": "1184-06-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文治",
+      "first_year": 1185,
+      "start": "1185-09-16",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "建久",
+      "first_year": 1190,
+      "start": "1190-05-23",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正治",
+      "first_year": 1199,
+      "start": "1199-05-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "建仁",
+      "first_year": 1201,
+      "start": "1201-03-26",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元久",
+      "first_year": 1204,
+      "start": "1204-03-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "建永",
+      "first_year": 1206,
+      "start": "1206-06-12",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "承元",
+      "first_year": 1207,
+      "start": "1207-11-23",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "建暦",
+      "first_year": 1211,
+      "start": "1211-04-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "建保",
+      "first_year": 1213,
+      "start": "1214-01-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "承久",
+      "first_year": 1219,
+      "start": "1219-06-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "貞応",
+      "first_year": 1222,
+      "start": "1222-06-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元仁",
+      "first_year": 1224,
+      "start": "1225-01-07",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "嘉禄",
+      "first_year": 1225,
+      "start": "1225-06-04",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "安貞",
+      "first_year": 1227,
+      "start": "1228-01-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛喜",
+      "first_year": 1229,
+      "start": "1229-04-07",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "貞永",
+      "first_year": 1232,
+      "start": "1232-04-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天福",
+      "first_year": 1233,
+      "start": "1233-06-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文暦",
+      "first_year": 1234,
+      "start": "1234-12-04",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "嘉禎",
+      "first_year": 1235,
+      "start": "1235-11-08",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "暦仁",
+      "first_year": 1238,
+      "start": "1239-01-06",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "延応",
+      "first_year": 1239,
+      "start": "1239-03-20",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "仁治",
+      "first_year": 1240,
+      "start": "1240-08-12",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛元",
+      "first_year": 1243,
+      "start": "1243-03-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "宝治",
+      "first_year": 1247,
+      "start": "1247-04-12",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "建長",
+      "first_year": 1249,
+      "start": "1249-05-09",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "康元",
+      "first_year": 1256,
+      "start": "1256-10-31",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正嘉",
+      "first_year": 1257,
+      "start": "1257-04-07",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正元",
+      "first_year": 1259,
+      "start": "1259-04-27",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文応",
+      "first_year": 1260,
+      "start": "1260-05-31",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "弘長",
+      "first_year": 1261,
+      "start": "1261-03-29",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文永",
+      "first_year": 1264,
+      "start": "1264-04-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "建治",
+      "first_year": 1275,
+      "start": "1275-05-29",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "弘安",
+      "first_year": 1278,
+      "start": "1278-03-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正応",
+      "first_year": 1288,
+      "start": "1288-06-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永仁",
+      "first_year": 1293,
+      "start": "1293-09-13",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正安",
+      "first_year": 1299,
+      "start": "1299-06-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "乾元",
+      "first_year": 1302,
+      "start": "1302-12-18",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "嘉元",
+      "first_year": 1303,
+      "start": "1303-09-24",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "徳治",
+      "first_year": 1306,
+      "start": "1307-01-26",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "延慶",
+      "first_year": 1308,
+      "start": "1308-11-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "応長",
+      "first_year": 1311,
+      "start": "1311-05-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正和",
+      "first_year": 1312,
+      "start": "1312-05-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文保",
+      "first_year": 1317,
+      "start": "1317-03-24",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元応",
+      "first_year": 1319,
+      "start": "1319-05-26",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元亨",
+      "first_year": 1321,
+      "start": "1321-03-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正中",
+      "first_year": 1324,
+      "start": "1325-01-02",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "嘉暦",
+      "first_year": 1326,
+      "start": "1326-06-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元徳",
+      "first_year": 1329,
+      "start": "1329-09-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元弘",
+      "first_year": 1331,
+      "start": "1331-09-19",
+      "lines": [
+        "south"
+      ]
+    },
+    {
+      "name": "正慶",
+      "first_year": 1332,
+      "start": "1332-05-31",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "建武",
+      "first_year": 1334,
+      "start": "1334-03-13",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "延元",
+      "first_year": 1336,
+      "start": "1336-04-19",
+      "lines": [
+        "south"
+      ]
+    },
+    {
+      "name": "暦応",
+      "first_year": 1338,
+      "start": "1338-10-19",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "興国",
+      "first_year": 1340,
+      "start": "1340-06-02",
+      "lines": [
+        "south"
+      ]
+    },
+    {
+      "name": "康永",
+      "first_year": 1342,
+      "start": "1342-06-09",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "貞和",
+      "first_year": 1345,
+      "start": "1345-11-23",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "正平",
+      "first_year": 1346,
+      "start": "1347-01-28",
+      "lines": [
+        "south"
+      ]
+    },
+    {
+      "name": "観応",
+      "first_year": 1350,
+      "start": "1350-04-12",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "文和",
+      "first_year": 1352,
+      "start": "1352-11-12",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "延文",
+      "first_year": 1356,
+      "start": "1356-05-07",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "康安",
+      "first_year": 1361,
+      "start": "1361-05-12",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "貞治",
+      "first_year": 1362,
+      "start": "1362-10-19",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "応安",
+      "first_year": 1368,
+      "start": "1368-03-15",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "建徳",
+      "first_year": 1370,
+      "start": "1370-08-24",
+      "lines": [
+        "south"
+      ]
+    },
+    {
+      "name": "文中",
+      "first_year": 1372,
+      "start": "1372-05-09",
+      "lines": [
+        "south"
+      ]
+    },
+    {
+      "name": "永和",
+      "first_year": 1375,
+      "start": "1375-04-06",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "天授",
+      "first_year": 1375,
+      "start": "1375-07-04",
+      "lines": [
+        "south"
+      ]
+    },
+    {
+      "name": "康暦",
+      "first_year": 1379,
+      "start": "1379-04-17",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "弘和",
+      "first_year": 1381,
+      "start": "1381-03-14",
+      "lines": [
+        "south"
+      ]
+    },
+    {
+      "name": "永徳",
+      "first_year": 1381,
+      "start": "1381-03-28",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "至徳",
+      "first_year": 1384,
+      "start": "1384-03-27",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "元中",
+      "first_year": 1384,
+      "start": "1384-05-26",
+      "lines": [
+        "south"
+      ],
+      "end": "1392-11-27"
+    },
+    {
+      "name": "嘉慶",
+      "first_year": 1387,
+      "start": "1387-10-13",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "康応",
+      "first_year": 1389,
+      "start": "1389-03-15",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "明徳",
+      "first_year": 1390,
+      "start": "1390-04-20",
+      "lines": [
+        "north"
+      ]
+    },
+    {
+      "name": "応永",
+      "first_year": 1394,
+      "start": "1394-08-10",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正長",
+      "first_year": 1428,
+      "start": "1428-06-19",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永享",
+      "first_year": 1429,
+      "start": "1429-10-12",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "嘉吉",
+      "first_year": 1441,
+      "start": "1441-03-19",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文安",
+      "first_year": 1444,
+      "start": "1444-03-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "宝徳",
+      "first_year": 1449,
+      "start": "1449-08-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "享徳",
+      "first_year": 1452,
+      "start": "1452-08-19",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "康正",
+      "first_year": 1455,
+      "start": "1455-09-15",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長禄",
+      "first_year": 1457,
+      "start": "1457-10-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛正",
+      "first_year": 1460,
+      "start": "1461-02-10",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文正",
+      "first_year": 1466,
+      "start": "1466-03-23",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "応仁",
+      "first_year": 1467,
+      "start": "1467-04-18",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文明",
+      "first_year": 1469,
+      "start": "1469-06-17",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "長享",
+      "first_year": 1487,
+      "start": "1487-08-18",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "延徳",
+      "first_year": 1489,
+      "start": "1489-09-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "明応",
+      "first_year": 1492,
+      "start": "1492-08-21",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文亀",
+      "first_year": 1501,
+      "start": "1501-03-28",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永正",
+      "first_year": 1504,
+      "start": "1504-03-26",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "大永",
+      "first_year": 1521,
+      "start": "1521-10-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "享禄",
+      "first_year": 1528,
+      "start": "1528-09-13",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天文",
+      "first_year": 1532,
+      "start": "1532-09-08",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "弘治",
+      "first_year": 1555,
+      "start": "1555-11-17",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "永禄",
+      "first_year": 1558,
+      "start": "1558-03-28",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元亀",
+      "first_year": 1570,
+      "start": "1570-06-06",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天正",
+      "first_year": 1573,
+      "start": "1573-09-04",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文禄",
+      "first_year": 1592,
+      "start": "1593-01-10",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "慶長",
+      "first_year": 1596,
+      "start": "1596-12-16",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元和",
+      "first_year": 1615,
+      "start": "1615-09-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛永",
+      "first_year": 1624,
+      "start": "1624-04-17",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正保",
+      "first_year": 1644,
+      "start": "1645-01-13",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "慶安",
+      "first_year": 1648,
+      "start": "1648-04-07",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "承応",
+      "first_year": 1652,
+      "start": "1652-10-20",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "明暦",
+      "first_year": 1655,
+      "start": "1655-05-18",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "万治",
+      "first_year": 1658,
+      "start": "1658-08-21",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛文",
+      "first_year": 1661,
+      "start": "1661-05-23",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "延宝",
+      "first_year": 1673,
+      "start": "1673-10-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天和",
+      "first_year": 1681,
+      "start": "1681-11-09",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "貞享",
+      "first_year": 1684,
+      "start": "1684-04-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元禄",
+      "first_year": 1688,
+      "start": "1688-10-23",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "宝永",
+      "first_year": 1704,
+      "start": "1704-04-16",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "正徳",
+      "first_year": 1711,
+      "start": "1711-06-11",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "享保",
+      "first_year": 1716,
+      "start": "1716-08-09",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元文",
+      "first_year": 1736,
+      "start": "1736-06-07",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛保",
+      "first_year": 1741,
+      "start": "1741-04-12",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "延享",
+      "first_year": 1744,
+      "start": "1744-04-03",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛延",
+      "first_year": 1748,
+      "start": "1748-08-05",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "宝暦",
+      "first_year": 1751,
+      "start": "1751-12-14",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "明和",
+      "first_year": 1764,
+      "start": "1764-06-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "安永",
+      "first_year": 1772,
+      "start": "1772-12-10",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天明",
+      "first_year": 1781,
+      "start": "1781-04-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "寛政",
+      "first_year": 1789,
+      "start": "1789-02-19",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "享和",
+      "first_year": 1801,
+      "start": "1801-03-19",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文化",
+      "first_year": 1804,
+      "start": "1804-03-22",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文政",
+      "first_year": 1818,
+      "start": "1818-05-26",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "天保",
+      "first_year": 1830,
+      "start": "1831-01-23",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "弘化",
+      "first_year": 1844,
+      "start": "1845-01-09",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "嘉永",
+      "first_year": 1848,
+      "start": "1848-04-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "安政",
+      "first_year": 1854,
+      "start": "1855-01-15",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "万延",
+      "first_year": 1860,
+      "start": "1860-04-08",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "文久",
+      "first_year": 1861,
+      "start": "1861-03-29",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "元治",
+      "first_year": 1864,
+      "start": "1864-03-27",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "慶応",
+      "first_year": 1865,
+      "start": "1865-05-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "明治",
+      "first_year": 1868,
+      "start": "1868-10-23",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "大正",
+      "first_year": 1912,
+      "start": "1912-07-30",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "昭和",
+      "first_year": 1926,
+      "start": "1926-12-25",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "平成",
+      "first_year": 1989,
+      "start": "1989-01-08",
+      "lines": [
+        "south",
+        "north"
+      ]
+    },
+    {
+      "name": "令和",
+      "first_year": 2019,
+      "start": "2019-05-01",
+      "lines": [
+        "south",
+        "north"
+      ]
+    }
+  ]
+}

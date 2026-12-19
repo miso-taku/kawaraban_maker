@@ -1,0 +1,30 @@
+# 時空報知堂のアプリ設定（既定値）。
+# APIキー・データ保存先・ポートは環境変数または .env で設定する（.env.example 参照）。
+
+[generation]
+# 考証の合格しきい値（0〜100）。考証スコアがこの値未満なら自動修正の対象になる
+review_score_threshold = 60
+# 自動修正の上限回数
+max_revisions = 3
+
+[canvas]
+# 紙面の画像サイズ（ピクセル）
+width = 1536
+height = 2048
+
+[models]
+# 役割ごとの使用モデル。変えると作品の生成設定（model_names）に記録される。
+# 単価表（pricing.toml）にないモデルは概算費用が出ない
+history_researcher = "gpt-4.1-mini"
+editor_in_chief = "gpt-4.1-mini"
+reporter = "gpt-4.1"
+illustrator = "gpt-image-1"
+# 画像生成指示を書くテキストモデル（役割のモデル名には含めない）
+illustrator_prompt = "gpt-4.1-mini"
+historical_reviewer = "gpt-4.1"
+
+[ai]
+# AI呼び出し1回のタイムアウト（秒）。超過は外部APIの一時的な異常として扱う
+timeout_seconds = 120
+# レート制限・5xx・接続失敗の再試行回数（指数バックオフ）。認証・課金エラーは再試行しない
+max_retries = 2

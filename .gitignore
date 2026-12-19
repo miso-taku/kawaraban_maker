@@ -57,3 +57,11 @@ htmlcov/
 
 # ダッシュボード生成物
 dashboard.html
+.mypy_cache/
+
+# アプリのデータ（DB・生成画像・ログ）
+/data/
+
+# Playwright Test の出力
+frontend/test-results/
+frontend/playwright-report/

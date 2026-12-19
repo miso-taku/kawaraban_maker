@@ -1,0 +1,7 @@
+{% extends "base.html.j2" %}
+{% block content %}
+  <div class="text vertical" data-element="title" style="--scale: {{ scales.title }}">{{ article.title }}</div>
+  <div class="text vertical" data-element="body" style="--scale: {{ scales.body }}">{{ article.body }}</div>
+  <div class="text vertical" data-element="issue_date" style="--scale: {{ scales.issue_date }}">{{ issue_date_text }}</div>
+  <div class="text vertical" data-element="publisher" style="--scale: {{ scales.publisher }}">{{ publisher }}</div>
+{% endblock %}

@@ -44,7 +44,7 @@ def format_newspaper_date(...): ...   # 「newspaper」は用語集にない（�
 **原則**:
 - 変数: snake_case、名詞または名詞句
 - 関数・メソッド: snake_case、動詞で始める（`add_version`、`decide_after_review`）
-- 定数: UPPER_SNAKE_CASE（`MAX_REVISIONS`）
+- 定数: UPPER_SNAKE_CASE（`MAX_LOG_BYTES`）
 - 真偽値: `is_`、`has_`、`should_`、`can_` で始める（`is_active`、`has_illustration`）
 - 非公開: 先頭に `_` を付ける（`_versions`）
 
@@ -192,7 +192,9 @@ class OpenAIHistoryResearcher(HistoryResearcher):
 
 - SQLは必ずプレースホルダ（`?`）を使い、文字列連結でSQLを組み立てない。
 - 作品集約の保存は1トランザクションで行う。`versions` 行は `INSERT` のみで `UPDATE` しない。
-- 行 ⇔ ドメインモデルの変換は `row_mappers.py` に集め、リポジトリ本体に変換処理を散らさない。
+- 値オブジェクト ⇔ 列値・JSONの変換は `codecs.py`、バージョン ⇔ 行の変換は `version_rows.py` に集め、リポジトリ本体に変換処理を散らさない。
+- 書き込みのトランザクションは `transaction(write=True)`（`BEGIN IMMEDIATE`）で開始する。
+- テーブル名などを f-string で組み立てるのはモジュール内の固定値に限り、値は必ずプレースホルダで渡す。
 - 同期の `sqlite3` 呼び出しは、非同期のコードから `asyncio.to_thread` で呼ぶ。
 
 #### 組版
@@ -282,7 +284,7 @@ def decide_after_review(self, result: ReviewResult, threshold: int) -> NextActio
 | 作品のプレビュー | 完成画像（PNG）を表示する。画面側で作品を描き直さない（FR-211） |
 | 表示用の日本語 | 工程名・分類名などは `src/labels/` に集める。APIの列挙値（`researching` 等）を画面に直接出さない |
 | 命名 | コンポーネントはPascalCase、フックは `use` + PascalCase、それ以外はcamelCase |
-| フォーマット | Prettier（既定設定）+ ESLint |
+| リント・フォーマット | oxlint（Viteテンプレートの既定）。フォーマッターは導入しない |
 
 ---
 
@@ -496,6 +498,8 @@ cd frontend
 npm run lint
 npm run typecheck
 npm test
+npm run build          # 型チェックを含む
+npm run gen:api        # APIを変更したとき: OpenAPIから src/api/schema.d.ts を再生成（要ネットワーク）
 ```
 
 ### 6.2 CI（GitHub Actionsを導入する場合）
@@ -595,5 +599,5 @@ uv run kawaraban --fake-ai
 ### 8.4 推奨開発ツール
 
 - VS Code + Python拡張（Pylance）+ Ruff拡張: 保存時フォーマット
-- VS Code + ESLint / Prettier拡張: フロントエンド
+- VS Code + oxc拡張: フロントエンド
 - DB Browser for SQLite: 保存内容の確認（書き込みはアプリ経由で行う）

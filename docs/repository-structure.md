@@ -33,9 +33,11 @@ kawaraban_maker/
 │   ├── unit/                   # ユニットテスト（src と同じ構造）
 │   ├── integration/            # 統合テスト（SQLite・API・ワークフロー・組版）
 │   ├── fakes/                  # テスト用のインメモリ実装・フェイク
-│   └── ai_eval/                # AI品質評価（有料API・手動実行）
+│   ├── e2e/test_acceptance.py              # @pytest.mark.typesetting（AC-01〜AC-09。build_app + フェイクAI + 実SQLite + ブラウザ）
+└── ai_eval/                # AI品質評価（有料API・手動実行）
 ├── frontend/                   # フロントエンド（React / TypeScript / Vite）
 ├── config/                     # アプリケーション設定（モデル・しきい値・単価表）
+├── scripts/                    # 開発用スクリプト（既定の背景の生成、OpenAPIスキーマの書き出しなど。アプリ本体からは使わない）
 ├── data/                       # 実行時データ（Git管理外）
 ├── docs/                       # 永続ドキュメント
 ├── tools/                      # 開発支援ツール（既存: dashboard）
@@ -71,7 +73,8 @@ domain/
 │   │   └── review_result.py            # ReviewResult, Finding, QualityItem, ReviewVerdict
 │   ├── work/                           # 作品集約
 │   │   ├── work.py                     # Work（集約ルート）
-│   │   ├── version.py                  # Version, VersionOrigin, VersionOriginKind
+│   │   ├── version.py                  # Version
+│   │   ├── version_origin.py           # VersionOrigin, VersionOriginKind
 │   │   ├── version_draft.py            # VersionDraft, ElementChanges
 │   │   ├── article.py                  # Article（記事）
 │   │   ├── historical_date.py          # HistoricalDate, DatePrecision, WarekiDate
@@ -86,11 +89,15 @@ domain/
 │       ├── job_status.py               # JobKind, JobStatus, JobStep
 │       ├── failure_reason.py           # FailureReason
 │       ├── usage_record.py             # UsageRecord
+│       ├── model_price.py              # ModelPrice, PriceTable（単価表。概算費用の計算）
 │       └── editorial_plan.py           # EditorialPlan（編集方針）
 ├── services/                           # ドメインサービス
 │   ├── generation_concurrency_policy.py  # 同時生成は1件
+│   ├── research_sufficiency_policy.py    # 調査結果の受け入れ（特定不能・資料不足の判定）
 │   ├── issue_date_notation.py          # 発行日の表記（和暦・紀元前・漢数字）
+│   ├── historical_date_notation.py     # 歴史解説の日付表記（西暦・和暦の併記）
 │   ├── japanese_calendar.py            # JapaneseCalendar（和暦変換のIF）
+│   ├── kanji_numeral.py                # 漢数字（位取りあり・なし）
 │   ├── version_draft_factory.py        # 元バージョンから新バージョンの中身を作る
 │   └── font_scale_policy.py            # 組版の文字サイズ調整の手順と下限
 └── repositories/                       # リポジトリIF（抽象基底クラス）
@@ -118,33 +125,39 @@ application/
 │   ├── start_new_work_generation.py    # UC-01 StartNewWorkGeneration
 │   ├── run_generation_job.py           # UC-02 RunGenerationJob
 │   ├── get_generation_job.py           # UC-03 GetGenerationJob
-│   ├── start_text_regeneration.py      # UC-04 StartTextRegeneration
-│   ├── start_image_regeneration.py     # UC-05 StartImageRegeneration
+│   ├── get_active_generation_job.py    # GetActiveGenerationJob（画面の再読み込み時の復帰用）
+│   ├── start_regeneration.py           # UC-04/05 StartRegeneration（文章・画像の部分再生成）
 │   ├── edit_version_manually.py        # UC-06 EditVersionManually
 │   ├── list_works.py                   # UC-07 ListWorks
+│   ├── get_work.py                     # GetWork（作品とバージョン一覧）
 │   ├── get_work_version.py             # UC-08 GetWorkVersion
 │   ├── get_historical_commentary.py    # UC-09 GetHistoricalCommentary
 │   ├── download_finished_image.py      # UC-10 DownloadFinishedImage
+│   ├── get_asset.py                    # GetAsset（画像素材の取得）
 │   ├── cancel_generation_job.py        # UC-11 CancelGenerationJob（P1）
 │   ├── retry_generation_job.py         # UC-12 RetryGenerationJob（P1）
 │   ├── delete_work.py                  # UC-13 DeleteWork（P1）
 │   ├── replace_image_with_upload.py    # UC-14 ReplaceImageWithUpload（P1）
 │   └── recover_interrupted_jobs.py     # UC-15 RecoverInterruptedJobs
 ├── ports/                              # 外部サービスのIF（抽象基底クラス）
+│   ├── agent_result.py                 # AgentResult（出力と利用量）, AIServiceError
 │   ├── history_researcher.py           # HistoryResearcher
 │   ├── editor_in_chief.py              # EditorInChief
-│   ├── reporter.py                     # Reporter
-│   ├── illustrator.py                  # Illustrator
+│   ├── reporter.py                     # Reporter, WrittenArticle, RevisionRequest
+│   ├── illustrator.py                  # Illustrator, GeneratedImage
 │   ├── historical_reviewer.py          # HistoricalReviewer
 │   ├── typesetter.py                   # Typesetter
-│   ├── generation_workflow.py          # GenerationWorkflow
+│   ├── generation_workflow.py          # GenerationWorkflow, GenerationFailedError
 │   ├── job_launcher.py                 # JobLauncher（ジョブをバックグラウンドで起動する）
 │   ├── work_query_service.py           # WorkQueryService, WorkSummary
 │   └── clock.py                        # Clock
 ├── dto/                                # ユースケースの入出力（frozen dataclass）
 │   ├── generation_requests.py          # NewWorkRequest, RegenerationRequest, ManualEditRequest
-│   └── views.py                        # JobView, VersionView, CommentaryView
-└── errors.py                           # WorkNotFoundError, JobNotFoundError 等
+│   ├── views.py                        # JobView
+│   ├── work_list_view.py               # WorkListView
+│   ├── work_views.py                   # WorkView, WorkVersionView
+│   └── commentary_views.py             # CommentaryView（歴史解説）
+└── errors.py                           # InvalidInputError（FieldError）, JobNotFoundError 等
 ```
 
 **命名規則**:
@@ -163,23 +176,28 @@ application/
 ```
 infrastructure/
 ├── config/
-│   └── settings.py                     # Settings（pydantic-settings: .env と config/*.toml）
+│   ├── settings.py                     # Settings（pydantic-settings: .env と config/*.toml。モデル名・AI呼び出しの設定を含む）
+│   └── pricing.py                      # config/pricing.toml → PriceTable
 ├── logging/
 │   └── setup.py                        # ログ設定・APIキーの伏せ字フィルター
 ├── persistence/                        # SQLite
-│   ├── connection.py                   # 接続生成（WAL・外部キー・busy_timeout）
+│   ├── connection.py                   # SqliteDatabase（WAL・外部キー・busy_timeout・トランザクション）
 │   ├── migrator.py                     # 番号付きSQLの適用
 │   ├── backup.py                       # オンラインバックアップと世代管理
+│   ├── database_setup.py               # 起動時のバックアップとマイグレーション
 │   ├── migrations/
 │   │   └── 0001_initial.sql
 │   ├── sqlite_work_repository.py       # SqliteWorkRepository
 │   ├── sqlite_generation_job_repository.py
 │   ├── sqlite_work_query_service.py    # SqliteWorkQueryService（読み取りモデル）
-│   └── row_mappers.py                  # 行 ⇔ ドメインモデルの変換
+│   ├── codecs.py                       # 値オブジェクト ⇔ 列値・JSONの変換
+│   └── version_rows.py                 # バージョン ⇔ versions と関連テーブルの行
 ├── assets/
+│   ├── png.py                          # PNGのサイズ読み取り
 │   └── local_asset_store.py            # LocalAssetStore（write-once）
 ├── ai/                                 # AIエージェント（PydanticAI + OpenAI）
 │   ├── agents/
+│   │   ├── structured_agent.py         # StructuredAgent（構造化出力の共通部品。出力の再要求1回・例外の分類）
 │   │   ├── openai_history_researcher.py
 │   │   ├── openai_editor_in_chief.py
 │   │   ├── openai_reporter.py
@@ -187,37 +205,46 @@ infrastructure/
 │   │   └── openai_historical_reviewer.py
 │   ├── schemas/                        # AIの構造化出力（Pydanticモデル）
 │   ├── mappers/                        # 構造化出力 → ドメインの値オブジェクト
-│   ├── prompts/                        # プロンプト本文（役割ごと・バージョンごと）
+│   ├── prompts/                        # プロンプト本文（役割ごと・バージョンごと）と、歴史調査・媒体仕様の描画（research_prompt.py・medium_prompt.py・plan_prompt.py・article_prompt.py）
 │   │   ├── history_researcher/v1.md
 │   │   ├── editor_in_chief/v1.md
 │   │   ├── reporter/v1.md
 │   │   ├── illustrator/v1.md
 │   │   └── historical_reviewer/v1.md
+│   ├── image_generation.py             # OpenAIImageGenerator（画像生成APIでPNGを生成。空・不正PNGは再試行可能なエラー）
+│   ├── image_fit.py                    # fit_png（生成画像を紙面のサイズに中央で切り抜く）
+│   ├── web_search.py                   # WebSearcher・SearchHit（Web検索で実際に取得した資料。参考資料の候補）
 │   ├── usage.py                        # 利用量 → UsageRecord、単価表からの概算費用
 │   ├── retry.py                        # 指数バックオフ・エラー分類
+│   ├── unconfigured.py                 # 未設定のエージェント（APIキーもフェイクAIもない起動で使う。呼ぶと失敗する）
 │   └── fake/                           # フェイクAI（E2E・デモ用。外部APIを呼ばない）
-│       ├── fake_agents.py
-│       └── fixtures/                   # 固定の調査結果・記事・画像
+│       └── fake_agents.py              # 決定的な5役と FAKE_MODEL_NAMES（「存在しない」「資料不足」「要修正」で失敗・修正を再現）
 ├── workflow/                           # 生成ワークフロー（Pydantic Graph）
 │   ├── pydantic_graph_workflow.py      # PydanticGraphWorkflow（GenerationWorkflowの実装）
-│   ├── state.py                        # GenerationState
-│   ├── nodes.py                        # Research / Plan / Write / Illustrate / Review / Revise / Typeset
+│   ├── state.py                        # GenerationState, WorkflowDeps, RevisionReason
+│   ├── regeneration.py                 # Regenerator（部分再生成: 対象の文章・画像だけ作り直す）
+│   ├── nodes.py                        # Research / Plan / Compose（記事 ∥ 挿絵）/ Review / Revise / Typeset
 │   └── job_runner.py                   # JobRunner（JobLauncherの実装: asyncioタスク管理）
 ├── typesetting/                        # 組版（Jinja2 + Playwright）
 │   ├── playwright_typesetter.py        # PlaywrightTypesetter
-│   ├── browser_pool.py                 # 常駐Chromiumの起動・終了
+│   ├── browser_pool.py                 # 常駐ブラウザの起動・終了（同梱Chromium → Edge → Chrome）
+│   ├── template_renderer.py            # Jinja2で固定テンプレートを描画（AIによる創作の表記を固定）
+│   ├── page_router.py                  # ページ内リクエストのローカル応答と遮断（純粋関数）
 │   ├── layout_probe.js                 # はみ出し・重なりを計測するページ内スクリプト
+│   ├── layout_probe.py                 # 計測結果 → LayoutReport（腐敗防止層）
 │   ├── thumbnail.py                    # Pillowでサムネイル作成
+│   ├── default_backgrounds.py          # 既定の背景（和紙・木板）の決定的な生成
 │   ├── templates/
+│   │   ├── base.html.j2                # 共通の骨組み（紙面・枠・AIによる創作の表記）
 │   │   ├── base.css
 │   │   ├── kawaraban.html.j2
 │   │   ├── kawaraban.css
 │   │   ├── tatefuda.html.j2
 │   │   ├── tatefuda.css
-│   │   └── backgrounds/                # テンプレート既定の背景（和紙・木板）
-│   └── fonts/                          # 同梱フォントとライセンス文書
+│   │   └── backgrounds/                # テンプレート既定の背景（kawaraban.png・tatefuda.png）
+│   └── fonts/                          # 同梱フォント（NotoSerifJP-VF.ttf）とライセンス文書
 ├── calendar/
-│   ├── table_japanese_calendar.py      # TableJapaneseCalendar（JapaneseCalendarの実装）
+│   ├── table_japanese_calendar.py      # TableJapaneseCalendar（JapaneseCalendarの実装）・Era・元号表の読み込み
 │   └── data/
 │       └── eras.json                   # 元号表（出典をメタデータに記録）
 └── clock.py                            # SystemClock
@@ -239,19 +266,25 @@ infrastructure/
 ```
 presentation/
 ├── api/
-│   ├── app.py                          # create_app()（FastAPI生成・lifespan・静的ファイル配信）
-│   ├── dependencies.py                 # FastAPIのDepends用プロバイダ
+│   ├── app.py                          # create_app(AppOptions, services, lifespan)（FastAPI生成・Host制限）。infrastructureをimportしない
+│   ├── services.py                     # GenerationServices・WorkServices（APIが使うユースケースの組。app.state.services / work_services）
 │   ├── error_handlers.py               # 例外 → 共通エラー形式
+│   ├── frontend.py                     # frontend/dist の静的配信とSPAのフォールバック
 │   ├── routers/
+│   │   ├── health.py                   # /api/health
 │   │   ├── generation_jobs.py          # /api/generation-jobs
 │   │   ├── works.py                    # /api/works
+│   │   ├── regenerations.py            # /api/works/{id}/versions/{n}/regenerations
+│   │   ├── edits.py                    # /api/works/{id}/versions/{n}/edits
 │   │   └── assets.py                   # /api/assets
 │   └── schemas/                        # リクエスト・レスポンスのPydanticモデル
 │       ├── generation_job_schemas.py
 │       ├── work_schemas.py
+│       ├── health_schemas.py
 │       └── error_schemas.py
 ├── bootstrap/
-│   └── container.py                    # 設定を読み、実装を生成してユースケースに注入する
+│   ├── agents.py                       # AIエージェントの組み立て（フェイク / OpenAI / 未設定）とモデル名・プロンプト版の記録
+│   └── container.py                    # 設定・ログを用意し、実装を生成してアプリを組み立てる（uvicornのアプリファクトリ）
 └── cli.py                              # `kawaraban` コマンド（uvicornを127.0.0.1で起動）
 ```
 
@@ -266,7 +299,12 @@ tests/
 │   ├── in_memory_work_repository.py
 │   ├── in_memory_generation_job_repository.py
 │   ├── in_memory_asset_store.py
-│   ├── fake_ports.py                   # 応答を指定できるAI・組版のフェイク
+│   ├── images.py                       # テスト用のPNG（a_png()）
+│   ├── fake_clock.py                   # 固定の時刻
+│   ├── fake_job_launcher.py            # 起動したジョブIDを記録する
+│   ├── fake_workflow.py                # 決まった下書きを返すワークフロー
+│   ├── fake_typesetter.py              # ブラウザを使わない組版（収まらない要素を指定できる）
+│   ├── fake_japanese_calendar.py
 │   └── builders.py                     # テストデータのビルダー（a_work(), a_research() 等）
 ├── unit/                               # src/kawaraban_maker/ と同じ構造
 │   ├── domain/
@@ -282,12 +320,17 @@ tests/
 │       ├── ai/mappers/test_research_mapper.py
 │       └── calendar/test_table_japanese_calendar.py
 ├── integration/                        # シナリオ単位
-│   ├── persistence/test_sqlite_work_repository.py
+│   ├── persistence/test_sqlite_work_repository.py   # 契約テストを SQLite 実装で通す
 │   ├── persistence/test_migrator.py
+│   ├── persistence/test_backup.py
+│   ├── assets/test_local_asset_store.py
 │   ├── api/test_generation_jobs_api.py
 │   ├── api/test_works_api.py
-│   ├── workflow/test_generation_workflow.py
-│   └── typesetting/test_playwright_typesetter.py   # @pytest.mark.typesetting
+│   ├── conftest.py                     # browser_pool（ブラウザを起動。使えなければスキップ）
+│   ├── workflow/test_generation_end_to_end.py  # @pytest.mark.typesetting（フェイクAI + ブラウザで新規生成）
+│   └── typesetting/                    # @pytest.mark.typesetting
+│       ├── test_browser_pool.py
+│       └── test_playwright_typesetter.py
 └── ai_eval/                            # @pytest.mark.ai_eval（手動実行・有料API）
     ├── cases/                          # 評価データ（期待事実・禁止情報）
     │   ├── kurofune.toml
@@ -324,7 +367,7 @@ frontend/
 │   ├── main.tsx
 │   ├── App.tsx                         # ルーティング定義
 │   ├── api/
-│   │   ├── client.ts                   # fetchラッパー・共通エラー処理
+│   │   ├── client.ts                   # fetchラッパー・共通エラー処理（ApiError）
 │   │   ├── schema.d.ts                 # OpenAPIから生成した型（手動編集禁止）
 │   │   ├── generationJobs.ts           # ジョブAPI
 │   │   └── works.ts                    # 作品API
@@ -334,6 +377,7 @@ frontend/
 │   │   ├── CommentaryPage.tsx          # UI-03 歴史解説画面
 │   │   └── WorkListPage.tsx            # UI-04 生成履歴画面
 │   ├── components/                     # 画面部品（PascalCase）
+│   │   ├── NewWorkForm.tsx             # 新規生成の入力フォーム
 │   │   ├── GenerationProgress.tsx
 │   │   ├── VersionSelector.tsx
 │   │   ├── RegenerationPanel.tsx
@@ -341,8 +385,8 @@ frontend/
 │   │   ├── ClaimList.tsx
 │   │   ├── SourceList.tsx
 │   │   └── WorkCard.tsx
-│   ├── hooks/                          # useGenerationJob（ポーリング）等
-│   ├── labels/                         # 工程名・分類名などの表示用日本語ラベル
+│   ├── hooks/                          # useGenerationJob（ポーリング）、useWorkVersion
+│   ├── labels/                         # 工程名・媒体名・由来などの表示用日本語ラベル（jobSteps.ts, mediums.ts, versionOrigins.ts）
 │   └── styles/
 ├── tests/                              # Vitest + Testing Library（*.test.tsx）
 └── e2e/                                # Playwright Test（*.spec.ts、フェイクAIモードで実行）
@@ -480,7 +524,7 @@ data/
 
 - モジュールはsnake_case、クラスはPascalCaseで、`docs/glossary.md` の英語名に一致させる。
 - 用語集にない概念を導入する場合は、先に `docs/glossary.md` に追加する（DDDガイド）。
-- 定数は UPPER_SNAKE_CASE（例: `GenerationJob.MAX_REVISIONS`）。
+- 定数は UPPER_SNAKE_CASE（例: `MAX_LOG_BYTES`）。
 
 ---
 
