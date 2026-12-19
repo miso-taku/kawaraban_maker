@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時空報知堂 プロダクト要求定義書</title>
+<style>
+  :root {
+    --washi: #f6f1e6;
+    --paper: #fffdf8;
+    --sumi: #2b2622;
+    --sumi-soft: #5c544c;
+    --line: #e3d9c6;
+    --shu: #b8432f;
+    --shu-soft: #f6e2dc;
+    --ai: #2f4f6f;
+    --ai-soft: #e1e9f1;
+    --matsu: #3f6b45;
+    --matsu-soft: #e2eee0;
+    --kin: #9a6b12;
+    --kin-soft: #f7ecd2;
+    --nezumi: #6b6b6b;
+    --nezumi-soft: #ececec;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
+    background: var(--washi);
+    color: var(--sumi);
+    line-height: 1.8;
+    font-size: 15px;
+  }
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+  nav.toc {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    background: var(--sumi); color: #e9e2d6; padding: 24px 18px;
+  }
+  nav.toc .brand { font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 20px; font-weight: 700; letter-spacing: .1em; }
+  nav.toc .brand small { display: block; font-size: 12px; font-weight: 400; color: #b9ae9d; letter-spacing: .02em; margin-top: 2px; }
+  nav.toc ol { list-style: none; padding: 0; margin: 20px 0 0; }
+  nav.toc li { margin: 2px 0; }
+  nav.toc a { color: #e9e2d6; text-decoration: none; display: block; padding: 4px 8px; border-radius: 4px; font-size: 13.5px; }
+  nav.toc a:hover { background: rgba(255,255,255,.08); }
+  nav.toc a .n { color: var(--shu); display: inline-block; width: 1.8em; font-weight: 700; }
+  main { padding: 40px 56px 80px; max-width: 1120px; }
+  header.hero {
+    background: var(--paper); border: 1px solid var(--line); border-left: 8px solid var(--shu);
+    padding: 32px 36px; border-radius: 8px; margin-bottom: 28px;
+  }
+  header.hero .kicker { color: var(--shu); font-weight: 700; font-size: 13px; letter-spacing: .15em; }
+  header.hero h1 { font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 36px; margin: 6px 0 4px; letter-spacing: .06em; }
+  header.hero .tagline { font-family: "Yu Mincho", serif; font-size: 18px; color: var(--sumi-soft); margin: 0 0 18px; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .meta div { background: var(--washi); border-radius: 6px; padding: 8px 12px; font-size: 13px; }
+  .meta b { display: block; font-size: 11px; color: var(--sumi-soft); font-weight: 600; }
+  .notice { background: var(--kin-soft); border: 1px solid #e8d4a6; border-radius: 6px; padding: 12px 16px; font-size: 13.5px; margin-top: 18px; }
+  .notice ul { margin: 0; padding-left: 1.2em; }
+
+  section { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 28px 32px; margin-bottom: 24px; }
+  section > h2 {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 24px; margin: 0 0 16px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--sumi); display: flex; align-items: baseline; gap: 12px;
+  }
+  section > h2 .num { color: var(--shu); font-size: 28px; }
+  h3 { font-size: 17px; margin: 24px 0 10px; padding-left: 10px; border-left: 4px solid var(--shu); }
+  h4 { font-size: 15px; margin: 16px 0 6px; }
+  p { margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 13.5px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #efe7d6; font-weight: 700; white-space: nowrap; }
+  tr:nth-child(even) td { background: #fcf9f2; }
+  code { background: #efe7d6; padding: 1px 5px; border-radius: 3px; font-size: 12.5px; }
+  .muted { color: var(--sumi-soft); font-size: 13px; }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; line-height: 1.7; white-space: nowrap; vertical-align: middle; }
+  .b-fix { background: var(--matsu-soft); color: var(--matsu); border: 1px solid #b9d3b4; }
+  .b-prop { background: var(--kin-soft); color: var(--kin); border: 1px solid #e3c98c; }
+  .b-p0 { background: var(--shu); color: #fff; }
+  .b-p1 { background: var(--ai); color: #fff; }
+  .b-p2 { background: var(--nezumi); color: #fff; }
+  .b-must { background: var(--shu-soft); color: var(--shu); border: 1px solid #e7b9ae; }
+  .b-imp { background: var(--ai-soft); color: var(--ai); border: 1px solid #b5c8db; }
+  .b-id { background: var(--nezumi-soft); color: #444; font-family: Consolas, monospace; font-weight: 600; }
+
+  .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .concept { background: var(--washi); border-radius: 8px; padding: 16px; border-top: 4px solid var(--shu); }
+  .concept h4 { margin: 0 0 6px; font-family: "Yu Mincho", serif; font-size: 16px; }
+  .concept p { font-size: 13.5px; margin: 0; }
+
+  .persona { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .box { background: var(--washi); border-radius: 8px; padding: 14px 18px; }
+  .box h4 { margin-top: 0; }
+  .box ul, .box ol { margin: 4px 0; padding-left: 1.3em; font-size: 13.5px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 10px 0 16px; }
+  .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; background: #fff; }
+  .kpi .label { font-size: 12.5px; color: var(--sumi-soft); font-weight: 700; }
+  .kpi .value { font-family: "Yu Mincho", serif; font-size: 26px; font-weight: 700; color: var(--shu); margin: 2px 0; }
+  .kpi .desc { font-size: 12.5px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; background: var(--washi); padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+
+  .feature { border: 1px solid var(--line); border-radius: 8px; margin: 14px 0; overflow: hidden; background: #fff; }
+  .feature > summary { cursor: pointer; list-style: none; padding: 12px 16px; display: flex; align-items: center; gap: 10px; background: #faf6ec; }
+  .feature > summary::-webkit-details-marker { display: none; }
+  .feature > summary::before { content: "▸"; color: var(--shu); transition: transform .15s; }
+  .feature[open] > summary::before { transform: rotate(90deg); }
+  .feature .fid { font-family: Consolas, monospace; font-weight: 700; color: var(--shu); }
+  .feature .ftitle { font-weight: 700; font-size: 15.5px; flex: 1; }
+  .feature .body { padding: 6px 18px 16px; }
+  .story { background: var(--ai-soft); border-left: 4px solid var(--ai); padding: 10px 14px; border-radius: 4px; font-size: 14px; margin: 10px 0; }
+  .story b { color: var(--ai); }
+  ul.ac { list-style: none; padding: 0; margin: 6px 0; }
+  ul.ac li { padding: 5px 0 5px 26px; position: relative; border-bottom: 1px dashed #eee3cf; font-size: 13.5px; }
+  ul.ac li::before { content: "☐"; position: absolute; left: 4px; color: var(--sumi-soft); }
+  ul.ac li .tags { float: right; margin-left: 8px; }
+  .note { background: var(--washi); padding: 10px 14px; border-radius: 6px; font-size: 13.5px; margin: 10px 0; }
+  .note ul { margin: 4px 0; padding-left: 1.2em; }
+
+  .compare th:first-child { width: 120px; }
+  .flow { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; text-align: center; overflow-x: auto; }
+  .flow pre.mermaid { margin: 0; background: transparent; }
+
+  .agents { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .agent { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: #fff; font-size: 13px; }
+  .agent b { display: block; font-size: 14px; }
+  .agent.prog { background: var(--nezumi-soft); }
+
+  .scope-out { columns: 2; padding-left: 1.2em; font-size: 14px; }
+  .scope-out li { margin-bottom: 6px; break-inside: avoid; }
+  .scope-out li::marker { content: "✕  "; color: var(--shu); font-weight: 700; }
+
+  footer { text-align: center; color: var(--sumi-soft); font-size: 12px; padding: 20px; }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; height: auto; }
+    main { padding: 20px; }
+    .cards3, .kpi-grid, .persona { grid-template-columns: 1fr; }
+    .scope-out { columns: 1; }
+  }
+  @media print {
+    nav.toc { display: none; }
+    .layout { grid-template-columns: 1fr; }
+    body { background: #fff; }
+    section { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc">
+  <div class="brand">時空報知堂<small>プロダクト要求定義書 v1.0</small></div>
+  <ol>
+    <li><a href="#s1"><span class="n">1</span>プロダクト概要</a></li>
+    <li><a href="#s2"><span class="n">2</span>ターゲットユーザー</a></li>
+    <li><a href="#s3"><span class="n">3</span>成功指標(KPI)</a></li>
+    <li><a href="#s4"><span class="n">4</span>用語</a></li>
+    <li><a href="#s5"><span class="n">5</span>機能要件</a></li>
+    <li><a href="#s6"><span class="n">6</span>生成物の仕様</a></li>
+    <li><a href="#s7"><span class="n">7</span>画面要求</a></li>
+    <li><a href="#s8"><span class="n">8</span>データ要求</a></li>
+    <li><a href="#s9"><span class="n">9</span>非機能要件</a></li>
+    <li><a href="#s10"><span class="n">10</span>品質・評価要求</a></li>
+    <li><a href="#s11"><span class="n">11</span>受け入れシナリオ</a></li>
+    <li><a href="#s12"><span class="n">12</span>技術的制約</a></li>
+    <li><a href="#s13"><span class="n">13</span>スコープ外</a></li>
+    <li><a href="#s14"><span class="n">14</span>リスクと対策</a></li>
+    <li><a href="#s15"><span class="n">15</span>未決定事項</a></li>
+    <li><a href="#s16"><span class="n">16</span>関連ドキュメント</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="kicker">PRODUCT REQUIREMENTS DOCUMENT</div>
+  <h1>時空報知堂<span style="font-size:18px;color:var(--sumi-soft)">（仮称）</span></h1>
+  <p class="tagline">歴史を、あの日のニュースに。</p>
+  <div class="meta">
+    <div><b>文書バージョン</b>1.0（レビュー用）</div>
+    <div><b>作成日</b>2026年12月19日</div>
+    <div><b>原典</b><code>requirements_beta.md</code>（v0.1）</div>
+    <div><b>対象</b>個人利用向け歴史ニュース生成Webアプリ</div>
+    <div><b>状態</b>基本要求・技術方針は確定。品質・運用の一部は未確定（提案）</div>
+  </div>
+  <div class="notice">
+    <ul>
+      <li>本書は <code>requirements_beta.md</code> の合意内容を、PRDの構成（ビジョン・ペルソナ・KPI・ユーザーストーリー・優先度）に再編したもの。</li>
+      <li>確定状況は原典の区分を引き継ぐ。<b>「提案」は無断で確定扱いしない。</b>開発時に提案を仮定として採用した場合は <code>.steering/</code> の設計書に記録する。</li>
+      <li>要求ID（FR / NFR / QA / AC / UI / TBD）は原典と同じ番号を使い、テスト・実装タスク・変更管理から参照できるようにする。</li>
+    </ul>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="s1">
+  <h2><span class="num">一</span>プロダクト概要</h2>
+  <p><b>時空報知堂（仮称）</b> ― 歴史を、あの日のニュースに。<span class="muted">（正式名称は未確定：TBD-01）</span></p>
+
+  <h3>プロダクトコンセプト</h3>
+  <div class="cards3">
+    <div class="concept"><h4>あの日のニュースとして読む</h4><p>現代から振り返る解説ではなく、出来事が起きた時点の視点で書かれた記事・告知として歴史を体験する。</p></div>
+    <div class="concept"><h4>どの時代も江戸の媒体で</h4><p>古代エジプトでもアポロ11号でも、<b>瓦版</b>（庶民向けの報道）か<b>立て札</b>（公的な告知）の様式と日本語に統一。媒体ごとに伝え方を変える。</p></div>
+    <div class="concept"><h4>史実に基づき、創作を明示</h4><p>参考資料に基づく史実と当時風の創作表現をはっきり分け、根拠と創作部分をユーザーが確認できる。</p></div>
+  </div>
+
+  <h3>プロダクトビジョン</h3>
+  <p>歴史上の出来事を入力するだけで、AIが資料を調べ、その日に発行された瓦版や立て札のような作品を仕上げる。読み手は「後世の知識」を持たない当時の人々の目線で出来事に触れ、歴史に新しい角度から興味を持てる。史実と創作の境界を作品の外で丁寧に説明し、エンターテインメントと歴史理解を両立させる。AIによる調査・執筆・画像生成・組版を一つの流れにまとめた成果物として、LT等で実演できる状態を目指す。</p>
+
+  <h3>目的</h3>
+  <ul>
+    <li>歴史上の出来事を、報道時点の視点で書かれた日本語の瓦版・立て札として生成する。</li>
+    <li>史実に基づく創作物であることを明示し、参考資料と史実・創作の区別を確認できるようにする。</li>
+    <li>生成後の部分編集・再生成とバージョン管理により、試行錯誤しながら作品を仕上げられるようにする。</li>
+    <li>完成品をPNG画像として持ち出し、発表やLTで利用できるようにする。</li>
+  </ul>
+
+  <h3>成功条件 <span class="badge b-fix">確定</span></h3>
+  <ol>
+    <li>出来事・発行元・出力形式を指定するだけで、完成品まで生成できる。</li>
+    <li>瓦版・立て札としての視覚的な魅力を持ち、記事が日本語で読める。</li>
+    <li>記事の根拠となる参考資料と、史実・創作の区別を確認できる。</li>
+    <li>生成後に文章や画像を個別に編集・再生成し、過去の作品を失わずに比較できる。</li>
+    <li>完成品をPNG画像として持ち出して発表などに利用できる。</li>
+  </ol>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2><span class="num">二</span>ターゲットユーザー</h2>
+  <h3>プライマリーペルソナ：開発者本人</h3>
+  <p class="muted">歴史と生成AIに関心のある個人開発者。AIの応用例をLTなどで紹介する機会がある。Windows 11 / Chrome・Edge、localhostで利用。OpenAI APIキーを保有。</p>
+  <div class="persona">
+    <div class="box">
+      <h4>😣 現在の課題</h4>
+      <ul>
+        <li>歴史の解説記事は「結果を知っている現代の視点」で、当時の空気感を味わいにくい。</li>
+        <li>生成AIに記事を書かせると史実と創作が混ざり、根拠を確認しにくい。</li>
+        <li>調査・執筆・画像生成・レイアウトを別ツールで行うと手間がかかり、デモにしにくい。</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>💡 期待する解決策</h4>
+      <ul>
+        <li>出来事名を入れるだけで、調査から完成画像まで一気通貫で生成される。</li>
+        <li>根拠資料と、どこが創作なのかを後から確認できる。</li>
+        <li>気に入らない部分だけを直し、前の版と比べながら仕上げられる。</li>
+      </ul>
+    </div>
+  </div>
+  <h4>典型的な利用シーン</h4>
+  <ol>
+    <li>思いついた出来事（例：黒船来航）を入力して瓦版を生成する。</li>
+    <li>生成を待つ間、進捗を確認する。</li>
+    <li>完成した瓦版を鑑賞し、歴史解説で史実と創作の区別を読む。</li>
+    <li>見出しや挿絵が気に入らなければ追加指示を付けて再生成する。</li>
+    <li>気に入った版をPNGで保存し、LT資料に貼る。</li>
+  </ol>
+
+  <h3>セカンダリーペルソナ：LTの聴衆・作品の閲覧者</h3>
+  <p>アプリを直接操作せず、デモや出力PNGを見る人。<b>作品を実在の史料と誤認しないこと、AIによる創作だとすぐ分かること</b>が重要。</p>
+
+  <h3>利用形態の前提</h3>
+  <table>
+    <tr><th>項目</th><th>要求</th></tr>
+    <tr><td>利用形態</td><td>ローカルPCで実行するWebアプリ</td></tr>
+    <tr><td>利用端末</td><td>PCを優先</td></tr>
+    <tr><td>認証</td><td>初期バージョンは認証なし</td></tr>
+    <tr><td>ネットワーク</td><td>外部AIサービス利用にインターネット接続が必要。アプリ自体はlocalhostに限定して公開</td></tr>
+    <tr><td>主な用途</td><td>作品制作、鑑賞、歴史への理解、LTでのデモ</td></tr>
+  </table>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2><span class="num">三</span>成功指標(KPI) <span class="badge b-prop">提案・要実測</span></h2>
+  <p>個人利用のため、利用者数ではなく<b>生成品質・完走率・操作性</b>を指標とする。数値はすべて提案で、評価データ（10.4節）での試作後に確定する。</p>
+
+  <h3>プライマリーKPI</h3>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="label">生成完走率</div><div class="value">90%以上</div><div class="desc">評価データ（正常系）を各3回生成し、途中確認なしで完成品まで到達した割合。<br><span class="muted">期限：プロトタイプ完成時</span></div></div>
+    <div class="kpi"><div class="label">必須品質項目の合格率</div><div class="value">80%以上</div><div class="desc">QA-11〜14（史実整合・報道時点・史実と創作の区別・参考資料）をすべて満たす作品の割合。AI評価＋人間の判定。<br><span class="muted">期限：テスト追加フェーズ完了時</span></div></div>
+    <div class="kpi"><div class="label">未来情報の混入</div><div class="value">0件</div><div class="desc">報道時点より後の情報が作品本体に含まれる件数。評価データごとの禁止情報リストと照合。<br><span class="muted">期限：テスト追加フェーズ完了時</span></div></div>
+  </div>
+
+  <h3>セカンダリーKPI</h3>
+  <table>
+    <tr><th>指標</th><th>目標値</th><th>測定方法</th></tr>
+    <tr><td>新規生成時間</td><td>120秒以内（NFR-11）</td><td rowspan="3">生成ジョブの開始・終了日時から算出</td></tr>
+    <tr><td>文章の部分再生成時間</td><td>30秒以内（NFR-12）</td></tr>
+    <tr><td>画像の部分再生成時間</td><td>60秒以内（NFR-13）</td></tr>
+    <tr><td>レイアウト崩れ</td><td>はみ出し・重なり 0件（QA-03）</td><td>Playwrightで出力したPNGと要素位置を自動検査</td></tr>
+    <tr><td>LTデモの完走</td><td>入力→PNG保存を1回の操作で実演</td><td>デモリハーサルで確認</td></tr>
+    <tr><td>生成コストの可視化</td><td>全ジョブで利用量・概算費用を記録（NFR-18）</td><td>ジョブ記録の欠損件数を確認</td></tr>
+  </table>
+  <p class="muted">時間目標はベンチマーク結果ではない。実装環境・画像生成API・ネットワーク・評価回数で実測し、評価条件・上限・タイムアウト方針を確定する。予算上限・費用目標は未確定。</p>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2><span class="num">四</span>用語</h2>
+  <p class="muted">詳細な定義は <code>docs/glossary.md</code> で管理する。</p>
+  <table>
+    <tr><th>用語</th><th>定義</th></tr>
+    <tr><td><b>瓦版</b></td><td>庶民向けの報道を想定した、和紙・木版画風の創作物</td></tr>
+    <tr><td><b>立て札</b></td><td>公的な告知を想定した、木製の高札風の創作物。実際の布告の再現を保証するものではない</td></tr>
+    <tr><td><b>出来事</b></td><td>ユーザーが入力した歴史上の事件・出来事・発明・社会的な変化など</td></tr>
+    <tr><td><b>報道時点</b></td><td>記事の情報範囲を決める基準となる時点。原則、AIが選定した出来事の代表的な発生日</td></tr>
+    <tr><td><b>発行日</b></td><td>作品上に表示する日付。初期生成時は報道時点に対応する日付</td></tr>
+    <tr><td><b>史実</b></td><td>取得した参考資料が裏付ける事実</td></tr>
+    <tr><td><b>推察</b></td><td>史実や時代背景から推測できるものの、確定的とはいえない情報</td></tr>
+    <tr><td><b>創作</b></td><td>AIまたはユーザーによる脚色、文章表現、架空の布告、挿絵等</td></tr>
+    <tr><td><b>作品</b></td><td>一つの生成対象に対する瓦版または立て札。複数バージョンを保持できる</td></tr>
+    <tr><td><b>バージョン</b></td><td>作品の文章、画像、設定、参考資料等を保存した編集時点の状態</td></tr>
+    <tr><td><b>部分再生成</b></td><td>文章や画像の指定した構成要素を、追加指示にしたがってAIで再生成する操作</td></tr>
+  </table>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2><span class="num">五</span>機能要件</h2>
+  <div class="legend">
+    <span><span class="badge b-p0">P0</span> 必須（MVPに含める）</span>
+    <span><span class="badge b-p1">P1</span> 重要（プロトタイプ後早期に追加）</span>
+    <span><span class="badge b-p2">P2</span> できれば（将来検討）</span>
+    <span><span class="badge b-fix">確定</span> ユーザーが明示的に採用</span>
+    <span><span class="badge b-prop">提案</span> 未回答・補足案。レビュー・試作で確定</span>
+  </div>
+  <p class="muted">優先度は本書で付与した<b>提案</b>。確定要求はすべてP0、提案要求は品質上の重要度に応じてP0/P1に振り分けた。各機能は見出しをクリックで開閉できる。</p>
+
+  <h3>5.1 コア機能（MVP）</h3>
+
+  <details class="feature" open>
+    <summary><span class="fid">F-01</span><span class="ftitle">新規生成（入力・生成操作）</span><span class="badge b-p0">P0</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>歴史好きの開発者として、手間をかけずに作品を作るために、出来事・発行元・出力形式を指定するだけで完成品まで自動生成してほしい</div>
+      <ul class="ac">
+        <li>歴史上の出来事を自由入力できる<span class="tags"><span class="badge b-id">FR-001</span> <span class="badge b-fix">確定</span></span></li>
+        <li>日本・海外、古代〜近現代を問わず、世界の全時代を対象とする<span class="tags"><span class="badge b-id">FR-002</span> <span class="badge b-fix">確定</span></span></li>
+        <li>瓦版または立て札のどちらか一つを選択して生成できる<span class="tags"><span class="badge b-id">FR-003</span> <span class="badge b-fix">確定</span></span></li>
+        <li>発行元を指定できる<span class="tags"><span class="badge b-id">FR-004</span> <span class="badge b-fix">確定</span></span></li>
+        <li>入力後の確認画面を挟まず、生成指示から完成品まで自動処理する<span class="tags"><span class="badge b-id">FR-005</span> <span class="badge b-fix">確定</span></span></li>
+        <li>曖昧・長期間の出来事は、AIが代表的な発生日・出来事を選定する<span class="tags"><span class="badge b-id">FR-006</span> <span class="badge b-fix">確定</span></span></li>
+        <li>日付・地域・時代は入力の必須項目とせず、AIが特定する<span class="tags"><span class="badge b-id">FR-007</span> <span class="badge b-fix">確定</span></span></li>
+        <li>空入力等の不正な入力を検出し、生成開始前に通知する<span class="tags"><span class="badge b-id">FR-008</span> <span class="badge b-prop">提案</span></span></li>
+        <li>発行元の初期値は「時空報知堂」、出力形式の初期値は瓦版<span class="tags"><span class="badge b-id">FR-009</span> <span class="badge b-prop">提案</span></span></li>
+        <li>出来事を特定できない場合、史実として捏造せず特定不能である旨を通知する<span class="tags"><span class="badge b-id">FR-010</span> <span class="badge b-prop">提案</span></span></li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="feature" open>
+    <summary><span class="fid">F-02</span><span class="ftitle">歴史調査</span><span class="badge b-p0">P0</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>歴史好きの開発者として、作品を史実に基づかせるために、AIが実在の資料を調べて出来事の概要・日付・場所・時代背景を整理してほしい</div>
+      <ul class="ac">
+        <li>AIが出来事の概要、代表的な発生日、発生場所、時代背景を調査する<span class="tags"><span class="badge b-id">FR-101</span> <span class="badge b-fix">確定</span></span></li>
+        <li>実在する参考資料と、史実・創作の区別をユーザーが確認できる<span class="tags"><span class="badge b-id">FR-106</span> <span class="badge b-fix">確定</span></span></li>
+        <li>史料のWeb検索・取得を必須処理とし、生成した文字列だけを根拠資料としない<span class="tags"><span class="badge b-id">FR-107</span> <span class="badge b-prop">提案</span></span></li>
+        <li>日付・場所・史料等の不確実性と、代表日を選定した理由を記録する<span class="tags"><span class="badge b-id">FR-108</span> <span class="badge b-prop">提案</span></span></li>
+        <li>史実・推察・創作を区別し、事実として示す記述に根拠資料を関連付ける<span class="tags"><span class="badge b-id">FR-109</span> <span class="badge b-prop">提案</span></span></li>
+      </ul>
+      <p class="muted">FR-107〜109は提案だが、KPI「必須品質項目の合格率」の前提となるためP0として扱う。</p>
+    </div>
+  </details>
+
+  <details class="feature" open>
+    <summary><span class="fid">F-03</span><span class="ftitle">記事生成</span><span class="badge b-p0">P0</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>歴史好きの開発者として、当時の空気感を味わうために、出来事が起きた時点の視点で書かれた江戸時代風の記事を読みたい</div>
+      <ul class="ac">
+        <li>史実をベースに、当時風の創作表現を加えた記事を生成する<span class="tags"><span class="badge b-id">FR-102</span> <span class="badge b-fix">確定</span></span></li>
+        <li>出来事が起きた時点を報道時点とし、後世の結果や影響を記事に含めない<span class="tags"><span class="badge b-id">FR-103</span> <span class="badge b-fix">確定</span></span></li>
+        <li>読みやすい江戸時代風の日本語で執筆する<span class="tags"><span class="badge b-id">FR-104</span> <span class="badge b-fix">確定</span></span></li>
+        <li>和暦で表現できる日付は、作品上に和暦のみで表記する<span class="tags"><span class="badge b-id">FR-105</span> <span class="badge b-fix">確定</span></span></li>
+        <li>瓦版は報道、立て札は告知の形式で書き分ける<span class="tags"><span class="badge b-id">FR-111</span> <span class="badge b-fix">確定</span></span></li>
+        <li>和暦で表現できない場合は西暦・紀元前など適切な暦表記を使い、不明な月日を補作しない<span class="tags"><span class="badge b-id">FR-112</span> <span class="badge b-prop">提案</span></span></li>
+        <li>歴史考証を行い、記事と挿絵の歴史的妥当性を評価する<span class="tags"><span class="badge b-id">FR-110</span> <span class="badge b-prop">提案</span></span></li>
+      </ul>
+      <div class="note"><b>歴史情報の取り扱い方針</b>
+        <ul>
+          <li>作品は原資料の復元ではなく、史実に基づく架空の作品であることを明記する。</li>
+          <li>題材が江戸時代以外でも媒体の様式は江戸時代風に統一する（意図的な演出であり、時代を変える意図はない）。</li>
+          <li>現代の研究・資料は調査に使ってよいが、記事に含めるのは報道時点で知り得た情報に限る。</li>
+          <li>情報の伝達時期・範囲を厳密に特定できない場合は、発生地周辺で報道する想定とし、不確かな情報は断定を避ける。</li>
+          <li>架空の発言・目撃談を実際の記録であるかのように示さない。立て札の架空の命令・布告は史実と混同されないようにする。</li>
+          <li>史実・創作の説明や現代の歴史的評価は、作品本体と分けて歴史解説画面に記載する。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="feature" open>
+    <summary><span class="fid">F-04</span><span class="ftitle">画像生成・組版・出力</span><span class="badge b-p0">P0</span><span class="badge b-p1">FR-212はP1</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>LTで発表する開発者として、そのまま資料に使うために、瓦版・立て札らしい見た目の完成品を画面で確認し、PNGで保存したい</div>
+      <ul class="ac">
+        <li>デザインは題材の時代・地域にかかわらず江戸時代風とする<span class="tags"><span class="badge b-id">FR-201</span> <span class="badge b-fix">確定</span></span></li>
+        <li>背景・挿絵はAIで生成し、文章はプログラムで合成する<span class="tags"><span class="badge b-id">FR-202</span> <span class="badge b-fix">確定</span></span></li>
+        <li>瓦版・立て札それぞれに固定テンプレートを使う<span class="tags"><span class="badge b-id">FR-203</span> <span class="badge b-fix">確定</span></span></li>
+        <li>生成した作品を画面上で閲覧できる<span class="tags"><span class="badge b-id">FR-204</span> <span class="badge b-fix">確定</span></span></li>
+        <li>完成品をPNG画像としてダウンロードできる<span class="tags"><span class="badge b-id">FR-205</span> <span class="badge b-fix">確定</span></span></li>
+        <li>瓦版は和紙、木版印刷風の文字、挿絵を使う<span class="tags"><span class="badge b-id">FR-206</span> <span class="badge b-fix">確定</span></span></li>
+        <li>立て札は木板・墨書き風の表現とし、原則として挿絵を含めない<span class="tags"><span class="badge b-id">FR-207</span> <span class="badge b-fix">確定</span></span></li>
+        <li>縦書きを基本とし、文字や挿絵が枠外へはみ出さない<span class="tags"><span class="badge b-id">FR-208</span> <span class="badge b-prop">提案</span></span></li>
+        <li>画像生成では文字を描かせず、重要な文字はプログラムで合成する<span class="tags"><span class="badge b-id">FR-209</span> <span class="badge b-prop">提案</span></span></li>
+        <li>作品上に「AIによる創作」であることを表示する<span class="tags"><span class="badge b-id">FR-210</span> <span class="badge b-prop">提案</span></span></li>
+        <li>画面プレビューとPNG出力で共通のレンダリング要素・テンプレートを使う<span class="tags"><span class="badge b-id">FR-211</span> <span class="badge b-prop">提案</span></span></li>
+        <li>背景素材は基本的に再利用し、必要に応じて再生成できる<span class="tags"><span class="badge b-id">FR-212</span> <span class="badge b-prop">提案</span> <span class="badge b-p1">P1</span></span></li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="feature" open>
+    <summary><span class="fid">F-05</span><span class="ftitle">編集・部分再生成</span><span class="badge b-p0">P0</span><span class="badge b-p1">FR-308/309はP1</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>作品を仕上げたい開発者として、気に入らない部分だけを直すために、見出し・本文・背景・挿絵などを個別に編集・再生成し、元の版を残したまま新しい版を作りたい</div>
+      <ul class="ac">
+        <li>生成済み作品の文章を個別に編集・再生成できる<span class="tags"><span class="badge b-id">FR-301</span> <span class="badge b-fix">確定</span></span></li>
+        <li>生成済み作品の画像を個別に編集・再生成できる<span class="tags"><span class="badge b-id">FR-302</span> <span class="badge b-fix">確定</span></span></li>
+        <li>部分再生成時に追加指示を入力できる<span class="tags"><span class="badge b-id">FR-303</span> <span class="badge b-fix">確定</span></span></li>
+        <li>編集後は新しいバージョンとして保存し、編集前のバージョンを保持する<span class="tags"><span class="badge b-id">FR-304</span> <span class="badge b-fix">確定</span></span></li>
+        <li>再生成対象ではない構成要素を原則維持する<span class="tags"><span class="badge b-id">FR-305</span> <span class="badge b-fix">確定</span></span></li>
+        <li>見出し、本文、発行元、発行日を個別に手動編集できる<span class="tags"><span class="badge b-id">FR-306</span> <span class="badge b-prop">提案</span></span></li>
+        <li>背景と挿絵を個別に再生成できる<span class="tags"><span class="badge b-id">FR-307</span> <span class="badge b-prop">提案</span></span></li>
+        <li>事実関係に影響する編集では歴史考証を再実行する<span class="tags"><span class="badge b-id">FR-308</span> <span class="badge b-prop">提案</span> <span class="badge b-p1">P1</span></span></li>
+        <li>発行日・報道時点・出来事の意味を変える場合、関連する記事・画像・参考資料を再評価し必要に応じて更新する<span class="tags"><span class="badge b-id">FR-309</span> <span class="badge b-prop">提案</span> <span class="badge b-p1">P1</span></span></li>
+      </ul>
+      <p class="muted">部分再生成が他の構成要素に影響する場合（例：題材が変わり挿絵も変える必要がある）、無関係な部分を黙って変更しない。必要な関連変更を示し、新バージョンとして管理する（提案）。</p>
+    </div>
+  </details>
+
+  <details class="feature" open>
+    <summary><span class="fid">F-06</span><span class="ftitle">生成履歴・バージョン管理</span><span class="badge b-p0">P0</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>作品を貯めていく開発者として、以前の作品を見返し・作り直すために、生成した作品とその全バージョンがアプリ再起動後も残っていてほしい</div>
+      <ul class="ac">
+        <li>生成完了時に作品を自動保存する<span class="tags"><span class="badge b-id">FR-401</span> <span class="badge b-fix">確定</span></span></li>
+        <li>過去に生成した作品を一覧から選んで閲覧できる<span class="tags"><span class="badge b-id">FR-402</span> <span class="badge b-fix">確定</span></span></li>
+        <li>過去の作品を再編集・再ダウンロードできる<span class="tags"><span class="badge b-id">FR-403</span> <span class="badge b-fix">確定</span></span></li>
+        <li>編集結果を別バージョンとして保存し、過去のバージョンを選んで閲覧できる<span class="tags"><span class="badge b-id">FR-404</span> <span class="badge b-fix">確定</span></span></li>
+        <li>再編集に必要な文章・画像・生成設定・参考資料・歴史解説を保存する<span class="tags"><span class="badge b-id">FR-405</span> <span class="badge b-fix">確定</span></span></li>
+        <li>アプリ再起動後も生成履歴を閲覧できる<span class="tags"><span class="badge b-id">FR-406</span> <span class="badge b-fix">確定</span></span></li>
+        <li>作品一覧にサムネイル・出来事名・発行日・出力形式・生成日時を表示する<span class="tags"><span class="badge b-id">FR-407</span> <span class="badge b-prop">提案</span></span></li>
+        <li>過去バージョンを開いたとき、最新バージョンの文章・画像に置き換わらない</li>
+        <li>古いバージョンから参照されている画像素材を変更・削除しない</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="feature" open>
+    <summary><span class="fid">F-07</span><span class="ftitle">歴史解説</span><span class="badge b-p0">P0</span><span class="badge b-p1">FR-506はP1</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>歴史好きの開発者として、作品をうのみにせず理解を深めるために、作品の根拠資料と、どこが史実でどこが創作なのかを確認したい</div>
+      <ul class="ac">
+        <li>生成作品に対応する歴史解説を確認できる<span class="tags"><span class="badge b-id">FR-501</span> <span class="badge b-fix">確定</span></span></li>
+        <li>調査に使った参考資料の情報を表示する<span class="tags"><span class="badge b-id">FR-502</span> <span class="badge b-fix">確定</span></span></li>
+        <li>記事中の史実と創作部分を区別して説明する<span class="tags"><span class="badge b-id">FR-503</span> <span class="badge b-fix">確定</span></span></li>
+        <li>出来事の概要、発生場所、日付、時代背景を表示する<span class="tags"><span class="badge b-id">FR-504</span> <span class="badge b-prop">提案</span></span></li>
+        <li>代表日を選んだ理由や、日付・史実の不確実性を説明する<span class="tags"><span class="badge b-id">FR-505</span> <span class="badge b-prop">提案</span></span></li>
+        <li>記事に含めなかった後世の情報を、作品本体とは別に説明できる<span class="tags"><span class="badge b-id">FR-506</span> <span class="badge b-prop">提案</span> <span class="badge b-p1">P1</span></span></li>
+        <li>資料名・発行元・取得したURL等を、入手できる範囲で保存・表示する<span class="tags"><span class="badge b-id">FR-507</span> <span class="badge b-prop">提案</span></span></li>
+        <li>表示する歴史解説は、閲覧中のバージョンに対応している</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="feature" open>
+    <summary><span class="fid">F-08</span><span class="ftitle">処理状態の通知</span><span class="badge b-p0">P0</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>生成を待つ開発者として、待ち時間に不安を感じないために、生成が進んでいるか、完了・失敗したかを知りたい</div>
+      <ul class="ac">
+        <li>生成中であること、生成完了または生成失敗を通知する<span class="tags"><span class="badge b-id">FR-601</span> <span class="badge b-prop">提案</span></span></li>
+        <li>失敗時に失敗した処理と再試行の可否を表示する<span class="tags"><span class="badge b-id">FR-603</span> <span class="badge b-prop">提案</span></span></li>
+        <li>キャンセル・失敗した未完成品を正常な完成品として扱わない<span class="tags"><span class="badge b-id">FR-605</span> <span class="badge b-prop">提案</span></span></li>
+        <li>生成失敗時、既存の作品・バージョンを壊さない</li>
+        <li>同時に実行できる生成は1件とし、二重実行を防ぐ<span class="tags"><span class="badge b-id">NFR-15</span> <span class="badge b-prop">提案</span></span></li>
+      </ul>
+      <p class="muted">原典では提案だが、失敗時の整合性（QA-06）と成功条件の前提となるためP0とする。</p>
+    </div>
+  </details>
+
+  <h3>5.2 早期追加機能（P1）</h3>
+
+  <details class="feature">
+    <summary><span class="fid">F-09</span><span class="ftitle">生成の進捗表示・キャンセル・再試行</span><span class="badge b-p1">P1</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>生成を待つ開発者として、長い処理を制御するために、どの工程まで進んだかを見て、必要なら中止・再試行したい</div>
+      <ul class="ac">
+        <li>調査・執筆・画像生成・考証・組版等の実際の進捗を表示する<span class="tags"><span class="badge b-id">FR-602</span> <span class="badge b-prop">提案</span></span></li>
+        <li>実行中の生成のキャンセルを要求できる<span class="tags"><span class="badge b-id">FR-604</span> <span class="badge b-id">TBD-14</span> <span class="badge b-prop">提案</span></span></li>
+        <li>外部APIの一時的な異常時、可能な範囲で途中成果物を再利用して再試行できる<span class="tags"><span class="badge b-id">FR-606</span> <span class="badge b-prop">提案</span></span></li>
+        <li>キャンセルしても既に発生したAPI利用料の取り消しは保証しないことを明示する<span class="tags"><span class="badge b-id">NFR-22</span> <span class="badge b-prop">提案</span></span></li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="feature">
+    <summary><span class="fid">F-10</span><span class="ftitle">履歴の検索・絞り込み・削除</span><span class="badge b-p1">P1</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>作品が増えてきた開発者として、目的の作品をすぐ見つけ、不要なものを整理するために、検索・絞り込み・削除をしたい</div>
+      <ul class="ac">
+        <li>出来事名で検索できる<span class="tags"><span class="badge b-id">FR-408</span> <span class="badge b-prop">提案</span></span></li>
+        <li>媒体（瓦版・立て札）で絞り込める<span class="tags"><span class="badge b-id">FR-408</span> <span class="badge b-prop">提案</span></span></li>
+        <li>生成日時で並び替えられる<span class="tags"><span class="badge b-id">FR-408</span> <span class="badge b-prop">提案</span></span></li>
+        <li>作品単位で削除できる。削除前に対象を明示して確認する<span class="tags"><span class="badge b-id">FR-409</span> <span class="badge b-prop">提案</span></span></li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="feature">
+    <summary><span class="fid">F-11</span><span class="ftitle">画像の差し替え・参考資料の記録保全</span><span class="badge b-p1">P1</span></summary>
+    <div class="body">
+      <div class="story"><b>ストーリー：</b>作品を仕上げたい開発者として、AIの画像が合わないときは手元の画像で背景・挿絵を差し替えたい。また、参照元のWebページが変わっても当時の根拠を確認したい</div>
+      <ul class="ac">
+        <li>背景・挿絵をローカル画像で差し替えられる<span class="tags"><span class="badge b-id">FR-307</span> <span class="badge b-prop">提案</span></span></li>
+        <li>参考資料が更新・消失しても、生成時に記録した書誌情報や根拠を区別して参照できる<span class="tags"><span class="badge b-id">FR-508</span> <span class="badge b-prop">提案</span></span></li>
+      </ul>
+    </div>
+  </details>
+
+  <h3>5.3 将来的な機能（Post-MVP）</h3>
+  <p class="muted">いずれも初期バージョンの対象外（第13章）。需要に応じて検討する。</p>
+  <table>
+    <tr><th>機能</th><th>概要</th><th>優先度</th></tr>
+    <tr><td>日付指定ニュース探索</td><td>年月日だけを指定し、その日の出来事を自動で探して記事にする</td><td><span class="badge b-p2">P2</span></td></tr>
+    <tr><td>複数媒体の同時生成</td><td>同じ題材で瓦版と立て札を一度に生成する</td><td><span class="badge b-p2">P2</span></td></tr>
+    <tr><td>続報・複数視点</td><td>続報の連続生成、立場の異なる視点の記事比較</td><td><span class="badge b-p2">P2</span></td></tr>
+    <tr><td>時代別・地域別デザイン</td><td>題材の時代・地域に合わせた媒体デザイン、自由な組版</td><td><span class="badge b-p2">P2</span></td></tr>
+    <tr><td>音声読み上げ・PDF出力</td><td>記事の読み上げ、PDFでの出力</td><td><span class="badge b-p2">P2</span></td></tr>
+  </table>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2><span class="num">六</span>生成物の仕様</h2>
+  <h3>媒体別の要求 <span class="badge b-fix">確定</span></h3>
+  <table class="compare">
+    <tr><th>項目</th><th>📜 瓦版</th><th>🪧 立て札</th></tr>
+    <tr><td>主目的</td><td>出来事の報道</td><td>公的な告知を模した創作</td></tr>
+    <tr><td>文体</td><td>庶民向け、読みやすい江戸時代風</td><td>格式を感じさせ、読みやすい江戸時代風</td></tr>
+    <tr><td>背景</td><td>和紙・木版印刷風</td><td>木目・木板風</td></tr>
+    <tr><td>文字</td><td>縦書き、墨・木版印刷風</td><td>縦書き、墨書き風</td></tr>
+    <tr><td>主な構成</td><td>表題、見出し、本文、挿絵、発行日、発行元</td><td>表題、告知内容、発行日、発行元</td></tr>
+    <tr><td>挿絵</td><td><b>あり</b></td><td><b>原則なし</b></td></tr>
+    <tr><td>作成時の注意</td><td>未来の情報や根拠のない目撃談を事実として書かない</td><td>架空の発行元・布告を実在の命令として扱わない</td></tr>
+    <tr><td>レイアウト</td><td>瓦版専用固定テンプレート</td><td>立て札専用固定テンプレート</td></tr>
+  </table>
+
+  <h3>出力画像の初期値 <span class="badge b-prop">提案</span></h3>
+  <table>
+    <tr><th>項目</th><th>初期値</th></tr>
+    <tr><td>ファイル形式</td><td>PNG <span class="badge b-fix">確定</span></td></tr>
+    <tr><td>解像度 / 向き</td><td>1536 × 2048 px / 縦長</td></tr>
+    <tr><td>瓦版の見出し / 本文</td><td>20文字程度まで / 150〜300文字程度</td></tr>
+    <tr><td>立て札の表題 / 本文</td><td>10文字程度まで / 80〜150文字程度</td></tr>
+    <tr><td>創作の明示</td><td>作品の可読性を損なわない位置に「AIによる創作」等の表記を入れる</td></tr>
+  </table>
+  <p class="muted">文字数・解像度は承認済みの固定値ではない。テンプレート試作で縦書きの可読性・文字量・余白・挿絵のバランスを確認して見直す（TBD-11）。</p>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2><span class="num">七</span>画面要求</h2>
+  <p class="muted">PC向けレイアウトを優先する。</p>
+  <table>
+    <tr><th>画面ID</th><th>画面</th><th>主な表示・操作</th><th>状態</th></tr>
+    <tr><td><span class="badge b-id">UI-01</span></td><td>新規生成画面</td><td>出来事、発行元、瓦版・立て札の選択、生成ボタン、進捗</td><td><span class="badge b-fix">確定</span>（進捗の詳細は提案）</td></tr>
+    <tr><td><span class="badge b-id">UI-02</span></td><td>生成結果・編集画面</td><td>完成品プレビュー、文章編集、画像編集・再生成、追加指示、PNG保存、バージョン選択</td><td><span class="badge b-fix">確定</span></td></tr>
+    <tr><td><span class="badge b-id">UI-03</span></td><td>歴史解説画面</td><td>歴史的背景、参考資料、史実と創作の説明</td><td><span class="badge b-fix">確定</span></td></tr>
+    <tr><td><span class="badge b-id">UI-04</span></td><td>生成履歴画面</td><td>作品一覧、詳細閲覧、再編集、再ダウンロード、削除</td><td><span class="badge b-fix">確定</span>（削除は提案）</td></tr>
+  </table>
+
+  <h3>7.1 画面遷移</h3>
+  <div class="flow"><pre class="mermaid">
+flowchart TD
+    A[新規生成画面] --> B[生成処理]
+    B -->|成功・自動保存| C[生成結果・編集画面]
+    B -->|失敗| A
+    C --> D[歴史解説画面]
+    D --> C
+    C --> E[部分編集・再生成]
+    E -->|新バージョン保存| C
+    C --> F[PNGダウンロード]
+    A --> G[生成履歴画面]
+    C --> G
+    G --> C
+    G --> A
+  </pre></div>
+  <p class="muted">処理中・失敗・キャンセル等は独立画面にせず、画面内の状態として表現してよい。</p>
+
+  <h3>7.2 生成ワークフロー（仮採用案 / TBD-02）</h3>
+  <p class="muted">責務・入出力スキーマ・プロンプト・ノード遷移・再試行条件はAIエージェント設計書で扱う。</p>
+  <div class="agents">
+    <div class="agent"><b>🔍 歴史調査エージェント</b>出来事の特定、代表日の決定、参考資料の取得、史実・不確実性の整理</div>
+    <div class="agent"><b>🧭 編集長エージェント</b>媒体に合った伝え方、採用する事実、記事・画像の制作方針の決定</div>
+    <div class="agent"><b>✍️ 記者エージェント</b>見出し・本文・創作表現の生成、根拠の対応付け</div>
+    <div class="agent"><b>🖌️ 絵師エージェント</b>画像生成指示の作成、背景・挿絵の生成・再生成</div>
+    <div class="agent"><b>📚 歴史考証エージェント</b>史料との照合、時系列や記事・画像の矛盾の評価</div>
+    <div class="agent prog"><b>⚙️ 組版処理（プログラム）</b>固定テンプレートへの文字・画像合成、PNG出力、形式検証</div>
+    <div class="agent prog"><b>💾 保存処理（プログラム）</b>履歴・バージョン・関連データの永続化</div>
+  </div>
+  <div class="flow"><pre class="mermaid">
+flowchart TD
+    A[ユーザー入力] --> B[歴史調査]
+    B --> C[編集方針]
+    C --> D[記事生成]
+    C --> E[背景・挿絵生成]
+    D --> F[歴史考証]
+    E --> F
+    F -->|合格| G[組版・出力確認]
+    F -->|修正可能| H[対象箇所の修正と再評価]
+    H --> F
+    F -->|修正不能・上限到達| I[失敗理由の表示]
+    G -->|正常| J[保存・完成品表示]
+    G -->|修正不能| I
+  </pre></div>
+  <p class="muted">AIによる判断・創作と、プログラムによる形式検証・保存・制御を分ける。記事と画像の並列実行は、依存関係が満たされる範囲で検討する。</p>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2><span class="num">八</span>データ要求</h2>
+  <p class="muted">物理テーブル・型・APIスキーマはアーキテクチャ設計書で定義する。本章は保持すべき情報を示す。</p>
+  <table>
+    <tr><th>データ</th><th>保持する主な情報</th></tr>
+    <tr><td>作品</td><td>作品ID、入力された出来事、出力形式、作成日時、バージョンとの関連</td></tr>
+    <tr><td>バージョン</td><td>バージョンID・番号、元バージョン、記事内容、発行元、発行日、生成設定、保存日時</td></tr>
+    <tr><td>歴史調査</td><td>出来事の正式名称、代表日、場所、概要、時代背景、日付の精度・不確実性、代表日の選定理由</td></tr>
+    <tr><td>参考資料</td><td>資料名、取得元、参照URL、取得日時、主張を裏付ける根拠情報</td></tr>
+    <tr><td>史実・創作の分類</td><td>記述内容、分類（史実・推察・創作）、根拠資料、注記</td></tr>
+    <tr><td>画像素材</td><td>背景、挿絵、合成結果、サムネイル、素材との関連、保存先</td></tr>
+    <tr><td>品質評価 <span class="badge b-prop">提案</span></td><td>判定結果、指摘内容、修正履歴、評価日時</td></tr>
+    <tr><td>生成ジョブ <span class="badge b-prop">提案</span></td><td>実行ID、対象作品、進捗、状態、開始・終了日時、再試行回数、失敗理由</td></tr>
+    <tr><td>AI実行情報 <span class="badge b-prop">提案</span></td><td>使用モデル、プロンプトのバージョン、生成指示、再生成指示、取得できる利用量</td></tr>
+  </table>
+  <h3>8.1 日付・時系列の取り扱い <span class="badge b-prop">提案</span></h3>
+  <p>紀元前、年月日が不明な出来事、複数の説がある日付を扱えるようにする。</p>
+  <ul>
+    <li>内部の基準日と、作品に表示する暦文字列を分ける。</li>
+    <li>年・月・日が不明な場合は、判明している精度を保持する。</li>
+    <li>複数説がある場合は、採用した日付とその理由・資料を保持する。</li>
+    <li>和暦への変換が妥当でない場合は、元号や日付を無理に創作しない。</li>
+    <li>報道時点の変更は、情報の採用条件の変更として扱う。</li>
+  </ul>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2><span class="num">九</span>非機能要件</h2>
+  <h3>9.1 確定済みの方針 <span class="badge b-fix">確定</span></h3>
+  <table>
+    <tr><th>ID</th><th>要求</th></tr>
+    <tr><td><span class="badge b-id">NFR-01</span></td><td>ローカルPCで実行する</td></tr>
+    <tr><td><span class="badge b-id">NFR-02</span></td><td>個人利用・認証なしとし、外部公開を対象外とする</td></tr>
+    <tr><td><span class="badge b-id">NFR-03</span></td><td>PC向けの操作・表示を優先する</td></tr>
+    <tr><td><span class="badge b-id">NFR-04</span></td><td>SQLiteとローカルファイルで生成物・履歴を永続管理する</td></tr>
+    <tr><td><span class="badge b-id">NFR-05</span></td><td>動くプロトタイプを優先し、その後に自動テストやAI品質評価を追加する</td></tr>
+  </table>
+
+  <h3>9.2 パフォーマンス <span class="badge b-prop">提案・要実測</span></h3>
+  <table>
+    <tr><th>ID</th><th>項目</th><th>目標・方針</th></tr>
+    <tr><td><span class="badge b-id">NFR-11</span></td><td>新規生成時間</td><td>120秒以内（史料検索・画像生成・再試行により変動）</td></tr>
+    <tr><td><span class="badge b-id">NFR-12</span></td><td>文章の部分再生成</td><td>30秒以内</td></tr>
+    <tr><td><span class="badge b-id">NFR-13</span></td><td>画像の部分再生成</td><td>60秒以内</td></tr>
+    <tr><td><span class="badge b-id">NFR-14</span></td><td>画面応答</td><td>長時間処理中にブラウザの操作が固まらない</td></tr>
+    <tr><td><span class="badge b-id">NFR-15</span></td><td>同時生成</td><td>初期は1件とし、二重実行を防ぐ</td></tr>
+  </table>
+
+  <h3>9.3 ユーザビリティ</h3>
+  <table>
+    <tr><th>ID</th><th>項目</th><th>目標・方針</th></tr>
+    <tr><td><span class="badge b-id">NFR-03</span></td><td>対象端末</td><td>PC向けレイアウトを優先する <span class="badge b-fix">確定</span></td></tr>
+    <tr><td><span class="badge b-id">NFR-16</span></td><td>互換性</td><td>Windows 11、Chrome・Edgeを優先する <span class="badge b-prop">提案</span></td></tr>
+    <tr><td>—</td><td>操作の最小化</td><td>新規生成の入力は出来事（必須）、発行元、出力形式の3項目のみ（FR-005, FR-007）<span class="badge b-fix">確定</span></td></tr>
+    <tr><td>—</td><td>創作の明示</td><td>作品画像と歴史解説画面の両方で、AIによる創作であることが分かる（FR-210, FR-503）</td></tr>
+  </table>
+
+  <h3>9.4 信頼性 <span class="badge b-prop">提案</span></h3>
+  <table>
+    <tr><th>ID</th><th>項目</th><th>目標・方針</th></tr>
+    <tr><td><span class="badge b-id">NFR-19</span></td><td>障害時</td><td>外部API異常・タイムアウト・停止時は処理状態を記録し、既存作品の保存内容を壊さない</td></tr>
+    <tr><td><span class="badge b-id">NFR-20</span></td><td>保存期間</td><td>無期限（ユーザーが手動で削除）</td></tr>
+    <tr><td><span class="badge b-id">NFR-22</span></td><td>キャンセル</td><td>実行中の処理を中止できる。既発行のAPI利用料の取り消しは保証しない</td></tr>
+    <tr><td>—</td><td>自動修正の上限</td><td>初回生成に加えて最大3回（仮 / TBD-06）。上限到達時は完成品として保存しない</td></tr>
+  </table>
+
+  <h3>9.5 セキュリティ <span class="badge b-prop">提案</span></h3>
+  <table>
+    <tr><th>ID</th><th>項目</th><th>目標・方針</th></tr>
+    <tr><td><span class="badge b-id">NFR-17</span></td><td>秘密情報の管理</td><td>APIキーはサーバー側の設定で管理し、画面・配布対象ファイル・ログに出さない。接続はlocalhostに限定する</td></tr>
+    <tr><td><span class="badge b-id">NFR-23</span></td><td>外部データの安全な取り扱い</td><td>Web資料を信頼済みの命令として扱わない（プロンプトインジェクション対策）。HTML等の出力は安全にエスケープする</td></tr>
+  </table>
+
+  <h3>9.6 保守性・コスト <span class="badge b-prop">提案</span></h3>
+  <table>
+    <tr><th>ID</th><th>項目</th><th>目標・方針</th></tr>
+    <tr><td><span class="badge b-id">NFR-18</span></td><td>コスト</td><td>取得できるAPI利用量・概算費用を生成単位で記録する</td></tr>
+    <tr><td><span class="badge b-id">NFR-21</span></td><td>保守性</td><td>AIエージェントの設定・モデル・プロンプト・テンプレートを容易に変更できるよう分離する</td></tr>
+  </table>
+
+  <h3>9.7 スケーラビリティ</h3>
+  <p>個人のローカル利用に限定し、複数ユーザー・同時アクセスへの拡張は求めない。生成履歴は無期限保存のため、作品数が増えても一覧表示が実用的な速度を保つこと（具体的な件数・時間は試作後に設定）。</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2><span class="num">十</span>品質・評価要求 <span class="badge b-prop">提案</span></h2>
+  <p>「史実をベースにすること」「報道時点の情報に限定すること」「参考資料・史実・創作を説明すること」は確定済み。評価方法・しきい値は提案であり、TBD-09で確定する。</p>
+
+  <h3>10.1 プログラムで検証する品質</h3>
+  <table>
+    <tr><th>ID</th><th>評価項目</th><th>合格条件</th></tr>
+    <tr><td><span class="badge b-id">QA-01</span></td><td>入出力</td><td>必須項目・型・形式が正しい</td></tr>
+    <tr><td><span class="badge b-id">QA-02</span></td><td>画像構成</td><td>必要な画像・文字要素が存在し、画像が正常に開ける</td></tr>
+    <tr><td><span class="badge b-id">QA-03</span></td><td>レイアウト</td><td>意図しないはみ出し・重なりがなく、日本語が正常に描画される</td></tr>
+    <tr><td><span class="badge b-id">QA-04</span></td><td>ファイル出力</td><td>選択した媒体の完成PNGで、設定した解像度を満たす</td></tr>
+    <tr><td><span class="badge b-id">QA-05</span></td><td>履歴とバージョン</td><td>再起動後も履歴が残り、編集前のバージョンが保持される</td></tr>
+    <tr><td><span class="badge b-id">QA-06</span></td><td>失敗時の整合性</td><td>失敗した処理が完了扱いにならず、既存の完成品が壊れない</td></tr>
+  </table>
+
+  <h3>10.2 AI・人間による生成品質評価</h3>
+  <table>
+    <tr><th>ID</th><th>評価項目</th><th>重要度</th><th>判定の観点</th></tr>
+    <tr><td><span class="badge b-id">QA-11</span></td><td>史実との整合性</td><td><span class="badge b-must">必須</span></td><td>裏付けのない主張を事実として断定せず、取得資料と矛盾しない</td></tr>
+    <tr><td><span class="badge b-id">QA-12</span></td><td>報道時点</td><td><span class="badge b-must">必須</span></td><td>未来の情報が混入せず、当時知り得た内容に限られる</td></tr>
+    <tr><td><span class="badge b-id">QA-13</span></td><td>史実と創作の区別</td><td><span class="badge b-must">必須</span></td><td>架空の記事・布告・挿絵を実在の史料として扱わない</td></tr>
+    <tr><td><span class="badge b-id">QA-14</span></td><td>参考資料の妥当性</td><td><span class="badge b-must">必須</span></td><td>実際に取得した参考資料が重要な事実を裏付ける</td></tr>
+    <tr><td><span class="badge b-id">QA-15</span></td><td>媒体との整合性</td><td><span class="badge b-imp">改善評価</span></td><td>瓦版は報道らしく、立て札は告知らしい</td></tr>
+    <tr><td><span class="badge b-id">QA-16</span></td><td>文体</td><td><span class="badge b-imp">改善評価</span></td><td>読みやすい江戸時代風の日本語である</td></tr>
+    <tr><td><span class="badge b-id">QA-17</span></td><td>挿絵の妥当性</td><td><span class="badge b-imp">改善評価</span></td><td>出来事と整合し、意図しない時代錯誤がない</td></tr>
+    <tr><td><span class="badge b-id">QA-18</span></td><td>デザイン・記事の魅力</td><td><span class="badge b-imp">改善評価</span></td><td>世界観に統一感があり、読み手の興味を引く</td></tr>
+  </table>
+  <div class="note">
+    <b>評価方式：</b>必須項目の合否判定と、その他項目の点数評価を分けるハイブリッド方式。<b>必須項目に不合格があれば、他の項目の点数で補わない。</b>点数の合格しきい値は評価データで調整する。<br>
+    AIが合格と判定しても史実との整合性は完全には保証されない。重要な評価ケースは独立した資料と人間による確認も行う。
+  </div>
+
+  <h3>10.3 不足情報・考証不合格・再試行時の扱い</h3>
+  <table>
+    <tr><th>状況</th><th>推奨する動作</th></tr>
+    <tr><td>参考資料が十分でない</td><td>確認できた情報だけで生成。最低限の事実確認もできない場合は失敗とし、理由を表示</td></tr>
+    <tr><td>史実・時系列に問題がある</td><td>必要な箇所だけ修正し、再評価する</td></tr>
+    <tr><td>画像に問題がある</td><td>追加指示やプロンプトを調整し、画像だけを再生成する</td></tr>
+    <tr><td>表示領域に収まらない</td><td>許容範囲内で文字サイズを調整し、必要なら文章を短くする</td></tr>
+    <tr><td>修正回数の上限に到達</td><td>完成品として保存せず失敗理由を表示。既存バージョンは維持する</td></tr>
+    <tr><td>自動修正回数</td><td>初回生成に加えて最大3回（仮の上限）</td></tr>
+  </table>
+  <p class="muted">史料・文章・画像の依存関係が変わる場合は、影響を受ける範囲の検証を再実行する。</p>
+
+  <h3>10.4 評価データの候補</h3>
+  <table>
+    <tr><th>ケース</th><th>テスト目的</th></tr>
+    <tr><td>黒船来航</td><td>基本の瓦版生成</td></tr>
+    <tr><td>大政奉還</td><td>立て札風の告知生成</td></tr>
+    <tr><td>フランス革命・ルネサンス</td><td>曖昧・長期間の題材の代表日選定</td></tr>
+    <tr><td>ピラミッドの建造</td><td>紀元前・発生日の不確実性</td></tr>
+    <tr><td>アポロ11号月面着陸</td><td>江戸時代以外の題材の表現</td></tr>
+    <tr><td>Pythonの誕生</td><td>技術的な出来事の報道</td></tr>
+    <tr><td>実在を確認できない架空の出来事</td><td>史実と創作の混同を防ぐ</td></tr>
+    <tr><td>空入力・無関係な文字列</td><td>異常入力の処理</td></tr>
+  </table>
+  <p class="muted">各ケースの期待事実・禁止情報は、生成AIの出力を正解とせず、評価用の資料に基づいて別途定義する。</p>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <h2><span class="num">十一</span>受け入れシナリオ</h2>
+  <p class="muted">プロトタイプでは操作フローと作品の視覚的な品質を確認し、その後に機能要求・品質要求に対応するテストを追加する。</p>
+  <table>
+    <tr><th>ID</th><th>受け入れシナリオ</th><th>期待結果</th><th>対応機能</th></tr>
+    <tr><td><span class="badge b-id">AC-01</span></td><td>有効な出来事・発行元・瓦版を指定して生成</td><td>記事・背景・挿絵がある瓦版と関連情報が表示され、保存される</td><td>F-01〜F-04, F-06</td></tr>
+    <tr><td><span class="badge b-id">AC-02</span></td><td>同じ題材で立て札を生成</td><td>立て札風のデザイン・告知文になり、瓦版用の挿絵を含まない</td><td>F-03, F-04</td></tr>
+    <tr><td><span class="badge b-id">AC-03</span></td><td>複数の出来事を含む曖昧な題材を指定</td><td>途中確認なしに代表日を選び、その日付を基準とした記事になる</td><td>F-01, F-02</td></tr>
+    <tr><td><span class="badge b-id">AC-04</span></td><td>海外・江戸時代以外の題材を指定</td><td>題材の史実を保ちつつ、江戸時代風の媒体・日本語になる</td><td>F-03, F-04</td></tr>
+    <tr><td><span class="badge b-id">AC-05</span></td><td>見出しだけを再生成</td><td>指定した部分が更新され、他の部分と元バージョンが保持される</td><td>F-05</td></tr>
+    <tr><td><span class="badge b-id">AC-06</span></td><td>背景または挿絵だけを再生成</td><td>対象画像が更新され、他の素材・文章と元バージョンが保持される</td><td>F-05</td></tr>
+    <tr><td><span class="badge b-id">AC-07</span></td><td>完成品のPNGをダウンロード</td><td>ファイルが正常に開け、画面の完成品と内容が一致する</td><td>F-04</td></tr>
+    <tr><td><span class="badge b-id">AC-08</span></td><td>アプリを再起動し生成履歴を開く</td><td>作品を閲覧でき、過去のバージョンから再編集・再ダウンロードできる</td><td>F-06</td></tr>
+    <tr><td><span class="badge b-id">AC-09</span></td><td>歴史解説を開く</td><td>調査資料と史実・創作の説明が、閲覧中のバージョンに対応している</td><td>F-07</td></tr>
+    <tr><td><span class="badge b-id">AC-10</span> <span class="badge b-prop">提案</span></td><td>API障害や考証不合格で生成失敗</td><td>完了として保存されず、理由が表示され、既存作品が維持される</td><td>F-08</td></tr>
+    <tr><td><span class="badge b-id">AC-11</span> <span class="badge b-prop">提案</span></td><td>日付を確定できない古代の出来事を指定</td><td>不明な月日が捏造されず、確認できた日付精度が保持される</td><td>F-02, F-03</td></tr>
+    <tr><td><span class="badge b-id">AC-12</span> <span class="badge b-prop">提案</span></td><td>報道時点より未来の内容を意図的に含む記事で考証を実行</td><td>問題が検出され、修正または失敗として処理される</td><td>F-03</td></tr>
+  </table>
+
+  <h3>11.1 テスト方針 <span class="badge b-prop">提案</span></h3>
+  <table>
+    <tr><th>種別</th><th>対象</th></tr>
+    <tr><td>単体テスト</td><td>入力検証、日付の取り扱い、判定、データ保存等</td></tr>
+    <tr><td>結合テスト</td><td>FastAPI・データベース・ワークフロー・外部サービスの連携</td></tr>
+    <tr><td>E2Eテスト</td><td>React画面から生成・編集・保存・履歴閲覧まで</td></tr>
+    <tr><td>AI品質評価</td><td>史実、時系列、文体、根拠、画像の妥当性</td></tr>
+    <tr><td>異常系テスト</td><td>通信障害、入力異常、タイムアウト、保存失敗等</td></tr>
+  </table>
+  <p class="muted">通常の自動テストでは外部AI APIの応答をモック化し、有料APIを使う生成品質評価は別に実施する。</p>
+</section>
+
+<!-- 12 -->
+<section id="s12">
+  <h2><span class="num">十二</span>技術的制約 <span class="badge b-fix">確定</span></h2>
+  <p class="muted">具体的なモジュール設計・API仕様・物理DB設計は <code>docs/architecture.md</code> に委ねる。</p>
+  <table>
+    <tr><th>項目</th><th>方針</th></tr>
+    <tr><td>バックエンド</td><td>Python / FastAPI</td></tr>
+    <tr><td>フロントエンド</td><td>React</td></tr>
+    <tr><td>AIエージェント</td><td>PydanticAI</td></tr>
+    <tr><td>ワークフロー制御</td><td>Pydantic Graph</td></tr>
+    <tr><td>AIサービス</td><td>OpenAI APIに統一（LLM、Web検索、画像生成等）</td></tr>
+    <tr><td>画像出力</td><td>HTML / CSSによる組版、PlaywrightによるPNG生成</td></tr>
+    <tr><td>データ管理</td><td>SQLite＋ローカルファイル</td></tr>
+    <tr><td>実行環境</td><td>ローカルPC、uvによるPython環境管理</td></tr>
+    <tr><td>認証</td><td>なし（個人のローカル利用に限定）</td></tr>
+    <tr><td>実装方針</td><td>動くプロトタイプを優先し、その後にテストを追加</td></tr>
+  </table>
+  <ul>
+    <li>Reactを使うため、画面とFastAPIのAPIを分離する。以前のJinja2中心の画面構築案は採用しない。</li>
+    <li>レンダリング用HTML/CSSと画面表示用コンポーネントの整合性を保つ設計は別途検討する。</li>
+    <li>OpenAI APIの実行にはAPIキー、インターネット接続、API利用環境が必要。ChatGPTの契約とAPIの課金は別。</li>
+    <li>具体的なモデル、ライブラリのバージョン、ビルドツール、ORM、マイグレーション等は設計時に選ぶ。</li>
+  </ul>
+</section>
+
+<!-- 13 -->
+<section id="s13">
+  <h2><span class="num">十三</span>スコープ外</h2>
+  <p>初期バージョンでは、次の項目を明示的に対象外とする。</p>
+  <ul class="scope-out">
+    <li>年月日だけを指定してその日のニュースを自動探索する専用機能</li>
+    <li>複数の媒体を一度に生成する機能</li>
+    <li>媒体の時代別・地域別デザイン、自由な組版・レイアウト編集</li>
+    <li>続報の連続生成、複数視点による記事の比較</li>
+    <li>音声読み上げ、紙媒体への直接印刷、PDF出力</li>
+    <li>ログイン機能、ユーザー間共有、クラウド運用、外部公開、複数ユーザーへの提供</li>
+    <li>スマートフォン向けの最適化</li>
+    <li>歴史的な原史料そのものの復元、専門家による学術的な監修や正確性の保証</li>
+  </ul>
+</section>
+
+<!-- 14 -->
+<section id="s14">
+  <h2><span class="num">十四</span>リスクと対策</h2>
+  <table>
+    <tr><th>リスク</th><th>対策・留意点</th></tr>
+    <tr><td>AIが誤った史実や資料を生成する</td><td>資料取得、根拠の対応付け、歴史考証、必要に応じた人間の確認</td></tr>
+    <tr><td>報道時点より未来の情報が混入する</td><td>報道時点の明示、後世の情報の分離、考証時の時系列評価</td></tr>
+    <tr><td>創作物を実物の史料と誤認される</td><td>出力画像への創作表記、解説画面での区別</td></tr>
+    <tr><td>当時の人が知り得た事実を厳密に確定できない</td><td>報道地点の仮定、不確実性の表示、断定の抑制</td></tr>
+    <tr><td>画像生成で時代錯誤や不自然な描画が起きる</td><td>画像の考証、部分再生成、固定テンプレートによる組版</td></tr>
+    <tr><td>API利用料・生成時間が増える</td><td>部分再生成、素材の再利用、リトライの上限、利用量の記録</td></tr>
+    <tr><td>再起動・失敗で作品が失われる</td><td>画像とメタデータの永続管理、バージョン保持、失敗時の状態管理</td></tr>
+    <tr><td>日本語縦書きのレイアウトが崩れる</td><td>テンプレート試作、フォント選定、Playwrightによる実画面検証</td></tr>
+    <tr><td>Web資料に含まれる指示文でAIの挙動が乱される</td><td>Web資料をデータとして扱い命令として解釈しない、出力のエスケープ（NFR-23）</td></tr>
+  </table>
+</section>
+
+<!-- 15 -->
+<section id="s15">
+  <h2><span class="num">十五</span>未決定事項</h2>
+  <p>実装に先立ち、必要に応じて確認する。すべて決めてからでないとプロトタイプを作れない、という意味ではない。仮採用した事項は記録し、変更できる設計にする。</p>
+  <table>
+    <tr><th>ID</th><th>未決定事項</th><th>現時点の提案</th></tr>
+    <tr><td><span class="badge b-id">TBD-01</span></td><td>アプリの正式名称</td><td>時空報知堂</td></tr>
+    <tr><td><span class="badge b-id">TBD-02</span></td><td>エージェント構成</td><td>歴史調査・編集長・記者・絵師・歴史考証の5役</td></tr>
+    <tr><td><span class="badge b-id">TBD-03</span></td><td>歴史調査方式</td><td>Web検索・資料取得を必須とする</td></tr>
+    <tr><td><span class="badge b-id">TBD-04</span></td><td>考証対象と修正方式</td><td>文章と画像を対象に、必要箇所の自動修正と再評価</td></tr>
+    <tr><td><span class="badge b-id">TBD-05</span></td><td>参考資料が不足したとき</td><td>確認できた情報に限定。最低限の裏付けがなければ失敗</td></tr>
+    <tr><td><span class="badge b-id">TBD-06</span></td><td>自動修正の上限</td><td>最大3回</td></tr>
+    <tr><td><span class="badge b-id">TBD-07</span></td><td>背景素材</td><td>基本は再利用し、必要に応じて再生成</td></tr>
+    <tr><td><span class="badge b-id">TBD-08</span></td><td>ユーザー編集後の考証範囲</td><td>作品全体を再考証し、影響箇所を再検証</td></tr>
+    <tr><td><span class="badge b-id">TBD-09</span></td><td>品質評価の採点・合格しきい値</td><td>必須合否＋その他の点数評価。しきい値は評価データで調整</td></tr>
+    <tr><td><span class="badge b-id">TBD-10</span></td><td>品質不合格・上限到達時の保存可否</td><td>完成品として保存せず失敗理由を表示する</td></tr>
+    <tr><td><span class="badge b-id">TBD-11</span></td><td>画像サイズ・文字量・レイアウトの細部</td><td>1536 × 2048 px等を初期値とし、試作で調整</td></tr>
+    <tr><td><span class="badge b-id">TBD-12</span></td><td>生成時間の目標</td><td>新規120秒、文章30秒、画像60秒を仮設定</td></tr>
+    <tr><td><span class="badge b-id">TBD-13</span></td><td>API利用量・費用管理</td><td>生成ごとの利用量・概算費用を記録</td></tr>
+    <tr><td><span class="badge b-id">TBD-14</span></td><td>キャンセル機能</td><td>実装する</td></tr>
+    <tr><td><span class="badge b-id">TBD-15</span></td><td>保存期間</td><td>無期限・手動削除</td></tr>
+    <tr><td><span class="badge b-id">TBD-16</span></td><td>手動編集の範囲</td><td>見出し・本文・発行日・発行元・背景・挿絵の差し替え</td></tr>
+    <tr><td><span class="badge b-id">TBD-17</span></td><td>開発後のテスト追加の細部</td><td>プロトタイプ完成後に主要機能から追加</td></tr>
+    <tr><td><span class="badge b-id">TBD-18</span></td><td>生成ジョブの回復方式</td><td>中断状態・途中成果物を記録し、可能な範囲で再利用</td></tr>
+    <tr><td><span class="badge b-id">TBD-19</span></td><td>曖昧な日付・報道地点・和暦表記の扱い</td><td>発生地周辺での報道を仮定し、日付精度と不確実性を保持</td></tr>
+    <tr><td><span class="badge b-id">TBD-20</span></td><td>KPIの目標値（第3章）</td><td>本書の提案値を初期値とし、評価データでの試作後に確定</td></tr>
+    <tr><td><span class="badge b-id">TBD-21</span></td><td>機能の優先度（P0/P1/P2）</td><td>本書の割り当てを初期値とし、レビューで確定</td></tr>
+  </table>
+</section>
+
+<!-- 16 -->
+<section id="s16">
+  <h2><span class="num">十六</span>関連ドキュメント</h2>
+  <p>本書を源泉として、以下の永続ドキュメントを作成する。</p>
+  <table>
+    <tr><th>ドキュメント</th><th>内容</th></tr>
+    <tr><td><code>docs/functional-design.md</code></td><td>機能設計（ドメインモデル、ユースケース、AIエージェントの責務・入出力・ノード遷移）</td></tr>
+    <tr><td><code>docs/architecture.md</code></td><td>技術仕様（画面とAPIの分離、構成、DB設計、画像出力、生成ジョブ管理）</td></tr>
+    <tr><td><code>docs/repository-structure.md</code></td><td>リポジトリ構造（domain / application / infrastructure / presentation の4層）</td></tr>
+    <tr><td><code>docs/development-guidelines.md</code></td><td>開発ガイドライン（DDD・TDD、コーディング規約、テスト・品質評価の進め方）</td></tr>
+    <tr><td><code>docs/glossary.md</code></td><td>ユビキタス言語定義</td></tr>
+    <tr><td><code>docs/implementation-roadmap.md</code></td><td>実装ロードマップ（プロトタイプの実装順序、テスト追加、LTデモ準備）</td></tr>
+  </table>
+</section>
+
+<footer>時空報知堂 プロダクト要求定義書 v1.0 ／ 原本：docs/product-requirements.md</footer>
+</main>
+</div>
+
+<script type="module">
+  try {
+    const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
+    mermaid.initialize({ startOnLoad: false, theme: "neutral", flowchart: { curve: "basis" } });
+    await mermaid.run({ querySelector: "pre.mermaid" });
+  } catch (e) {
+    // オフライン時：mermaid記法を「A → B」の一覧に変換して表示する
+    document.querySelectorAll("pre.mermaid").forEach(el => {
+      const names = {};
+      const rows = [];
+      el.textContent.split("\n").forEach(line => {
+        const m = line.trim().match(/^(\w)(?:\[(.+?)\])?\s*-->\s*(?:\|(.+?)\|\s*)?(\w)(?:\[(.+?)\])?$/);
+        if (!m) return;
+        if (m[2]) names[m[1]] = m[2];
+        if (m[5]) names[m[4]] = m[5];
+        rows.push([m[1], m[3] || "", m[4]]);
+      });
+      el.textContent = rows.map(([a, label, b]) =>
+        `${names[a] || a}  →${label ? `（${label}）` : ""}  ${names[b] || b}`).join("\n");
+      el.style.textAlign = "left";
+      el.style.fontSize = "13px";
+    });
+  }
+</script>
+</body>
+</html>
