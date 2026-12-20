@@ -241,3 +241,31 @@ async def test_同梱フォントの読み込みを判定する(
         await page.evaluate("() => document.fonts.ready.then(() => true)")
 
         assert await page.evaluate(FONT_LOADED_SCRIPT) is loaded
+
+
+@pytest.mark.parametrize(
+    ("medium", "title_length", "headline_length", "body_length"),
+    [(Medium.KAWARABAN, 12, 20, 300), (Medium.TATEFUDA, 10, 0, 150)],
+)
+async def test_媒体仕様の上限の長さの文章が枠に収まる(
+    typesetter: PlaywrightTypesetter,
+    store: InMemoryAssetStore,
+    medium: Medium,
+    title_length: int,
+    headline_length: int,
+    body_length: int,
+) -> None:
+    # 実際のAIは仕様の上限に近い長さで書く。表題・見出しは画数の多い漢字で確かめる
+    request = _request(typesetter, store, medium)
+    article = replace(
+        request.article,
+        title="龍馬暗殺事件顛末記録書"[:title_length].ljust(title_length, "龍"),
+        headline=("坂本龍馬刺客の刃に倒れる京大騒然" * 2)[:headline_length]
+        if headline_length
+        else None,
+        body=("本日京の近江屋にて龍馬殿が刺客に襲われ申した。" * 20)[:body_length],
+    )
+
+    result = await typesetter.typeset(replace(request, article=article))
+
+    assert result.decision.action is FontScaleAction.ACCEPT, result.report

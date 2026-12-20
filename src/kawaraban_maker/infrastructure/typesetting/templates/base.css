@@ -1,4 +1,4 @@
-/* 共通: 同梱フォント、紙面、文字領域、AIによる創作の表記 */
+/* 共通: 同梱フォント（青柳疎石フォントがこのPCにあれば優先して使う。同梱はしない）、文字は黒のみ、紙面、文字領域、AIによる創作の表記 */
 /* 位置・大きさは 1536 x 2048 の紙面を基準にした値に --u（基準1px）を掛けて決める */
 
 @font-face {
@@ -22,8 +22,8 @@ body {
   overflow: hidden;
   background-size: cover;
   background-position: center;
-  font-family: "Noto Serif JP", serif;
-  color: #1d1712;
+  font-family: "AoyagiSosekiFont2", "Noto Serif JP", serif;
+  color: #000;
   font-kerning: normal;
 }
 
@@ -55,7 +55,8 @@ body {
   padding: calc(4 * var(--u)) calc(16 * var(--u));
   font-size: calc(26 * var(--u));
   font-weight: 500;
-  color: #fff;
-  background: rgba(29, 23, 18, 0.78);
+  color: #000;
+  background: rgba(255, 255, 255, 0.75);
+  border: calc(2 * var(--u)) solid #000;
   border-radius: calc(6 * var(--u));
 }

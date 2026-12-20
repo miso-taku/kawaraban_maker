@@ -40,11 +40,17 @@ logger = logging.getLogger(__name__)
 
 _BACKGROUNDS_DIR = Path(__file__).parent / "templates" / "backgrounds"
 # 同梱フォントの FontFace が実際に読み込まれたか（document.fonts.check は代替フォントでも真になる）
-FONT_LOADED_SCRIPT = """() => document.fonts.ready.then(() =>
-  [...document.fonts].some(
-    (face) => face.family.replace(/["']/g, "") === "Noto Serif JP" && face.status === "loaded"
-  )
-)"""
+# 優先するフォント（青柳疎石）だけで文字が足りると同梱フォントは使われず読み込まれないため、
+# 先に読み込ませる（読み込みの失敗は下の判定で false になる）
+FONT_LOADED_SCRIPT = """() =>
+  document.fonts.load('16px "Noto Serif JP"', "あ")
+    .catch(() => undefined)
+    .then(() => document.fonts.ready)
+    .then(() =>
+      [...document.fonts].some(
+        (face) => face.family.replace(/["']/g, "") === "Noto Serif JP" && face.status === "loaded"
+      )
+    )"""
 # 倍率は 1.0 から 0.05 刻みで 0.8 まで下がるので、描画は高々5回で終わる. 念のための上限
 _MAX_RENDERS = 10
 

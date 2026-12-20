@@ -78,6 +78,22 @@ uv run kawaraban
 
 ブラウザで http://127.0.0.1:8000 を開きます。
 
+### スクリプトで開発用に一括起動する
+
+バックエンドとフロントエンドを、別々のウィンドウでまとめて起動します（`frontend/node_modules` がなければ `npm install` も実行します）。
+
+```powershell
+.\scripts\start-dev.ps1
+```
+
+APIキーなしで試すときは `-FakeAi` を付けます。
+
+```powershell
+.\scripts\start-dev.ps1 -FakeAi
+```
+
+ブラウザで http://127.0.0.1:5173 を開きます。止めるときは、各ウィンドウで Ctrl+C を押すか、閉じてください。実行ポリシーで拒否される場合は、`powershell -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1` で実行します。
+
 ### 開発時（バックエンドとフロントエンドを別々に起動）
 
 ```powershell

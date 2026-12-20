@@ -51,6 +51,18 @@ def parse_args(argv: Sequence[str] | None = None) -> CliOptions:
     return CliOptions(port=args.port, reload=args.reload, fake_ai=args.fake_ai)
 
 
+def event_loop_for(platform: str) -> str:
+    """uvicornのイベントループの指定.
+
+    Windowsで --reload を使うと、uvicornはサブプロセスを扱えないループ（Selector）を選び、
+    組版のブラウザ（Playwright）を起動できない。"none" にして標準のループ（Proactor）を使う。
+    """
+    return "none" if platform == "win32" else "auto"
+
+
+EVENT_LOOP = event_loop_for(sys.platform)
+
+
 def apply_to_environment(options: CliOptions, environ: MutableMapping[str, str]) -> None:
     """引数を環境変数に反映する. --reload の子プロセスに設定を引き継ぐため."""
     if options.port is not None:
@@ -71,4 +83,11 @@ def main(argv: Sequence[str] | None = None) -> None:
             file=sys.stderr,
         )
         raise SystemExit(CONFIG_ERROR_EXIT_CODE) from exc
-    uvicorn.run(APP_FACTORY, factory=True, host=host, port=port, reload=options.reload)
+    uvicorn.run(
+        APP_FACTORY,
+        factory=True,
+        host=host,
+        port=port,
+        reload=options.reload,
+        loop=EVENT_LOOP,
+    )

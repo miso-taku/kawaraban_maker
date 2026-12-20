@@ -19,6 +19,7 @@ from kawaraban_maker.domain.models.shared.medium import Medium
 from kawaraban_maker.infrastructure.ai.prompts.loader import load_prompt
 
 MAX_EXCERPT_LENGTH = 400
+MAX_ATTEMPTS = 4  # 引用が得られなかったときの検索の最大回数
 _EXCERPT_SEPARATOR = "／"
 _ALLOWED_SCHEMES = frozenset({"http", "https"})
 _PAREN_LINK = re.compile(r"[(（]\s*\[[^\]]*\]\([^)]*\)\s*[)）]")
@@ -162,9 +163,17 @@ class PydanticAIWebSearcher(WebSearcher):
         prompt = (
             f"<event>{escape(event_query.text, quote=False)}</event>\n"
             f"<medium>{medium.value}</medium>\n"
-            "上の出来事について検索し、調査メモを書いてください。"
+            "上の出来事についてWeb検索ツールで必ず検索し、調査メモを書いてください。"
+            "<medium>は後で作る作品の種類で、検索する内容ではありません。"
         )
-        result = await self._agent.run(prompt)
-        responses = [m for m in result.all_messages() if isinstance(m, ModelResponse)]
-        memo, hits = _collect_hits(responses)
-        return SearchFindings(memo, hits, result.usage)
+        usage = RunUsage()
+        memo = ""
+        hits: tuple[SearchHit, ...] = ()
+        for _ in range(MAX_ATTEMPTS):
+            result = await self._agent.run(prompt)
+            usage += result.usage
+            responses = [m for m in result.all_messages() if isinstance(m, ModelResponse)]
+            memo, hits = _collect_hits(responses)
+            if hits:  # 引用を付けずに答えることがあるため、得られるまで検索し直す
+                break
+        return SearchFindings(memo, hits, usage)

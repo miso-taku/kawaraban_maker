@@ -256,3 +256,25 @@ class TestDirection:
         )
 
         assert "<illustration_direction>" in writer.sent
+
+
+class Test白黒:
+    @staticmethod
+    def _is_gray(png: bytes) -> bool:
+        with Image.open(io.BytesIO(png)) as image:
+            r, g, b = image.convert("RGB").getpixel((0, 0))
+            return r == g == b
+
+    async def test_挿絵は白黒にする(self) -> None:
+        result = await _illustrator(_Writer(), _Generator()).illustrate(
+            an_editorial_plan(), Medium.KAWARABAN, AssetKind.ILLUSTRATION
+        )
+
+        assert self._is_gray(result.value.png)
+
+    async def test_背景は色を残す(self) -> None:
+        result = await _illustrator(_Writer(), _Generator()).illustrate(
+            an_editorial_plan(), Medium.KAWARABAN, AssetKind.BACKGROUND
+        )
+
+        assert not self._is_gray(result.value.png)

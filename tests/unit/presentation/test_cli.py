@@ -77,7 +77,12 @@ class TestMain:
             cli.main([])
 
         run.assert_called_once_with(
-            APP_FACTORY, factory=True, host="127.0.0.1", port=8000, reload=False
+            APP_FACTORY,
+            factory=True,
+            host="127.0.0.1",
+            port=8000,
+            reload=False,
+            loop=cli.EVENT_LOOP,
         )
 
     def test_指定したポートとreloadで起動し設定を環境変数で引き継ぐ(self) -> None:
@@ -85,7 +90,12 @@ class TestMain:
             cli.main(["--port", "9100", "--reload", "--fake-ai"])
 
         run.assert_called_once_with(
-            APP_FACTORY, factory=True, host="127.0.0.1", port=9100, reload=True
+            APP_FACTORY, factory=True, host="127.0.0.1", port=9100, reload=True, loop=cli.EVENT_LOOP
         )
         assert os.environ["KAWARABAN_PORT"] == "9100"
         assert os.environ["KAWARABAN_FAKE_AI"] == "true"
+
+    @pytest.mark.parametrize(("platform", "loop"), [("win32", "none"), ("linux", "auto")])
+    def test_Windowsでは既定のイベントループを使う(self, platform: str, loop: str) -> None:
+        # reload時のuvicornは、Windowsでサブプロセス非対応のループを選ぶ。組版のブラウザ起動に必要
+        assert cli.event_loop_for(platform) == loop

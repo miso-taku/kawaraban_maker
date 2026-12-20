@@ -13,7 +13,7 @@ from kawaraban_maker.domain.models.generation_job.usage_record import UsageRecor
 from kawaraban_maker.domain.models.shared.medium import Medium, MediumSpec
 from kawaraban_maker.domain.models.work.image_asset import AssetKind
 from kawaraban_maker.infrastructure.ai.agents.structured_agent import StructuredAgent
-from kawaraban_maker.infrastructure.ai.image_fit import fit_png
+from kawaraban_maker.infrastructure.ai.image_fit import fit_png, to_grayscale_png
 from kawaraban_maker.infrastructure.ai.image_generation import GeneratedPng
 from kawaraban_maker.infrastructure.ai.mappers.errors import MalformedOutputError
 from kawaraban_maker.infrastructure.ai.mappers.image_prompt_mapper import map_image_prompt
@@ -96,6 +96,8 @@ class OpenAIIllustrator(Illustrator):
         generated = await self._generator.generate(prompt, request_size)
         try:
             png = fit_png(generated.png, final_size)
+            if kind is AssetKind.ILLUSTRATION:
+                png = to_grayscale_png(png)  # 挿絵は白黒（墨の濃淡）に統一する
         except ValueError as error:
             raise AIServiceError(FORMAT_ERROR_MESSAGE, retryable=True) from error
         usages = [

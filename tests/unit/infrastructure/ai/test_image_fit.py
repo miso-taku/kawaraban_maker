@@ -61,3 +61,31 @@ def test_PNG以外の形式はValueError() -> None:
 
     with pytest.raises(ValueError, match="PNG"):
         fit_png(buffer.getvalue(), (10, 10))
+
+
+def test_白黒にしても画像の大きさは変わらない() -> None:
+    from kawaraban_maker.infrastructure.ai.image_fit import to_grayscale_png
+
+    result = to_grayscale_png(_png((40, 30)))
+
+    with Image.open(io.BytesIO(result)) as image:
+        assert image.format == "PNG"
+        assert image.size == (40, 30)
+        assert image.mode == "L"
+
+
+def test_白黒にすると色味が消える() -> None:
+    from kawaraban_maker.infrastructure.ai.image_fit import to_grayscale_png
+
+    result = to_grayscale_png(_png((4, 4), (200, 40, 40)))
+
+    with Image.open(io.BytesIO(result)) as image:
+        r, g, b = image.convert("RGB").getpixel((0, 0))
+        assert r == g == b
+
+
+def test_白黒にできない画像はValueError() -> None:
+    from kawaraban_maker.infrastructure.ai.image_fit import to_grayscale_png
+
+    with pytest.raises(ValueError, match="画像"):
+        to_grayscale_png(b"not a png")

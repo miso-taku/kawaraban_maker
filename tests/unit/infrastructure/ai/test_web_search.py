@@ -247,3 +247,41 @@ class TestHardening:
         searcher, _ = _searcher(_response(MEMO, [_citation(url, "資料A", MEMO, "老中")]))
 
         assert (await _search(searcher)).hits[0].url == url
+
+
+class _Sequence:
+    """呼ばれるたびに、用意した応答を順に返す（尽きたら最後を返す）."""
+
+    __name__ = "sequence"
+
+    def __init__(self, responses: list[ModelResponse]) -> None:
+        self.responses = responses
+        self.calls = 0
+
+    def __call__(self, messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        response = self.responses[min(self.calls, len(self.responses) - 1)]
+        self.calls += 1
+        return response
+
+
+class TestRetryWithoutCitations:
+    async def test_引用が得られなければ検索し直す(self) -> None:
+        cited = _response(MEMO, [_citation("https://example.com/a", "資料A", MEMO, "老中")])
+        sequence = _Sequence([_response("記憶から答えた", []), cited])
+        searcher = PydanticAIWebSearcher(FunctionModel(sequence), timeout_seconds=30)
+
+        findings = await _search(searcher)
+
+        assert sequence.calls == 2
+        assert [h.url for h in findings.hits] == ["https://example.com/a"]
+        assert findings.memo == MEMO
+
+    async def test_検索し直しは4回までで利用量は合算する(self) -> None:
+        sequence = _Sequence([_response("確認できませんでした", [])])
+        searcher = PydanticAIWebSearcher(FunctionModel(sequence), timeout_seconds=30)
+
+        findings = await _search(searcher)
+
+        assert sequence.calls == 4
+        assert findings.hits == ()
+        assert findings.usage.requests == 4
